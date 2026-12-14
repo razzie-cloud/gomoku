@@ -1,0 +1,473 @@
+(() => {
+  "use strict";
+  const messages = JSON.parse(
+      document.getElementById("browser-messages").dataset.messages,
+    ),
+    t = (k) => messages[k] || k;
+  let timer,
+    controller,
+    busy = false,
+    pending = null,
+    draft = false,
+    failures = 0,
+    stopped = false;
+  const status = (text) => {
+    const el = document.getElementById("connection-status");
+    if (el) el.textContent = text;
+  };
+  // Keep the shared header and navigation mounted, as Chess does.
+  function navigation() {
+    document.querySelectorAll("a[href]").forEach((link) => {
+      const raw = link.getAttribute("href"),
+        target = new URL(link.href, location.href);
+      if (
+        !raw ||
+        raw.startsWith("#") ||
+        target.origin !== location.origin ||
+        link.target ||
+        link.hasAttribute("download") ||
+        target.pathname.startsWith("/static/") ||
+        !document.querySelector(".app-nav")
+      )
+        return;
+      link.setAttribute("hx-get", target.pathname + target.search);
+      link.setAttribute("hx-target", "#content");
+      link.setAttribute("hx-select", "#content");
+      link.setAttribute("hx-swap", "outerHTML show:window:top");
+      link.setAttribute("hx-push-url", "true");
+      link.setAttribute("hx-sync", "#content:replace");
+    });
+    const active = document.querySelector("#content")?.dataset.active;
+    document.querySelectorAll(".app-nav [data-nav]").forEach((link) => {
+      if (link.dataset.nav === active)
+        link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+    htmx.process(document.querySelector("#content"));
+    const nav = document.querySelector(".app-nav");
+    if (nav) htmx.process(nav);
+  }
+  function install() {
+    fireworks.stop();
+    clearTimeout(timer);
+    controller?.abort();
+    controller = null;
+    pending = null;
+    busy = false;
+    draft = false;
+    failures = 0;
+    stopped = false;
+    const setup = document.getElementById("setup");
+    if (setup) {
+      const toggle = () => {
+        const bot = setup.elements.opponent.value === "bot";
+        setup
+          .querySelectorAll("[data-guest-fields]")
+          .forEach((panel) => (panel.hidden = bot));
+        setup
+          .querySelectorAll("[data-bot-fields]")
+          .forEach((panel) => (panel.hidden = !bot));
+        setup.elements.name.required = !bot;
+        setup.elements.level.disabled = !bot;
+      };
+      const level = setup.elements.level;
+      const showDifficulty = () => {
+        const label = Array.from(level.list.options).find(
+          (option) => option.value === level.value,
+        ).label;
+        document.querySelector("#setup-bot-difficulty").value = label;
+        level.setAttribute("aria-valuetext", label);
+      };
+      level.addEventListener("input", showDifficulty);
+      showDifficulty();
+      toggle();
+      setup.elements.opponent.addEventListener("change", toggle);
+      setup.addEventListener("input", () => {
+        draft = true;
+      });
+      setup.addEventListener("submit", () => {
+        draft = false;
+      });
+    }
+    navigation();
+    updateBoard();
+    if (document.getElementById("puzzle-form")?.dataset.solved === "true")
+      fireworks.play();
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    const root = document.getElementById("match");
+    if (!root || stopped) return;
+    timer = setTimeout(
+      poll,
+      failures
+        ? Math.min(30000, 1200 * 2 ** failures)
+        : document.getElementById("game-state")?.dataset.canPlay === "true"
+          ? 5000
+          : 1200,
+    );
+  }
+  function updateBoard() {
+    const state = document.getElementById("game-state"),
+      root = document.getElementById("match");
+    if (!state || !root) return;
+    const form = document.getElementById("move-form");
+    form.elements.revision.value = state.dataset.revision;
+    root.querySelectorAll(".board .cell").forEach((el, i) => {
+      const stone = state.dataset.cells[i];
+      el.dataset.stone = stone;
+      el.classList.toggle("last", Number(state.dataset.last) === i);
+      el.disabled =
+        busy ||
+        pending !== null ||
+        state.dataset.canPlay !== "true" ||
+        stone !== ".";
+      const size = Number(state.dataset.size),
+        coord =
+          String.fromCharCode(65 + (i % size)) + (size - Math.floor(i / size)),
+        label =
+          coord +
+          " · " +
+          t(stone === "b" ? "Black" : stone === "w" ? "White" : "Empty");
+      el.title = label;
+      el.setAttribute("aria-label", label);
+    });
+    const menu = document.getElementById("game-menu");
+    if (menu) {
+      menu
+        .querySelectorAll("input[name=revision]")
+        .forEach((input) => (input.value = state.dataset.revision));
+      menu.querySelector("[data-undo]").disabled =
+        stopped || state.dataset.canUndo !== "true";
+      menu.querySelector("[data-resign]").disabled =
+        stopped ||
+        state.dataset.result !== "" ||
+        state.dataset.status === "pending";
+      const archive = menu.querySelector("[data-archive]");
+      if (archive) {
+        const archived = state.dataset.archived === "true";
+        archive.action =
+          root.dataset.base + (archived ? "/resume" : "/archive");
+        archive.querySelector("button").textContent = t(
+          archived ? "Resume" : "Archive game",
+        );
+      }
+    }
+    const notice = state.querySelector("[data-undo-expiry]");
+    if (notice?.dataset.undoExpiry) {
+      const wait = Number(notice.dataset.undoExpiry) + 30000 - Date.now();
+      if (wait <= 0) notice.remove();
+      else setTimeout(() => notice.remove(), wait);
+    }
+  }
+  function accept(html, changedLink) {
+    const doc = new DOMParser().parseFromString(html, "text/html"),
+      state = doc.getElementById("game-state"),
+      current = document.getElementById("game-state");
+    if (!state || !current) throw Error("state");
+    if (state.dataset.id !== current.dataset.id) return;
+    if (Number(state.dataset.revision) < Number(current.dataset.revision))
+      return;
+    // Preserve unsaved one-time links until navigation or explicit replacement.
+    current.querySelectorAll("[data-link-kind]").forEach((label) => {
+      const kind = label.dataset.linkKind;
+      if (
+        kind !== changedLink &&
+        !state.querySelector('[data-link-kind="' + kind + '"]')
+      )
+        state.querySelector("#access-links")?.append(label.cloneNode(true));
+    });
+    const won =
+      current.dataset.result === "" &&
+      ["b", "w"].includes(state.dataset.result) &&
+      state.dataset.result === state.dataset.color &&
+      state.dataset.role !== "viewer";
+    current.replaceWith(state);
+    updateBoard();
+    if (state.dataset.result === "") fireworks.stop();
+    if (won) fireworks.play();
+  }
+  async function poll() {
+    const root = document.getElementById("match");
+    if (!root) return;
+    if (document.hidden || busy || pending) {
+      schedule();
+      return;
+    }
+    controller = new AbortController();
+    try {
+      const res = await fetch(
+        root.dataset.base +
+          "/state?revision=" +
+          encodeURIComponent(
+            document.getElementById("game-state").dataset.revision,
+          ),
+        {
+          headers: { "X-Gomoku-Request": "true" },
+          cache: "no-store",
+          signal: controller.signal,
+        },
+      );
+      if (root !== document.getElementById("match")) return;
+      if (res.status === 401) {
+        location.reload();
+        return;
+      }
+      if (res.status === 404) {
+        stopped = true;
+        document.getElementById("game-state").dataset.canPlay = "false";
+        root
+          .querySelectorAll("form button")
+          .forEach((button) => (button.disabled = true));
+        updateBoard();
+      }
+      if (res.status === 204) {
+        failures = 0;
+        status("");
+        return;
+      }
+      if (!res.ok) {
+        failures++;
+        status(t("Connection interrupted. Reopen your link or reload."));
+        return;
+      }
+      const html = await res.text();
+      if (root !== document.getElementById("match")) return;
+      accept(html);
+      failures = 0;
+      status("");
+    } catch (e) {
+      if (
+        root === document.getElementById("match") &&
+        e.name !== "AbortError"
+      ) {
+        failures++;
+        status(t("Connection interrupted. Retrying…"));
+      }
+    } finally {
+      if (root === document.getElementById("match")) schedule();
+    }
+  }
+  async function send(url, data) {
+    const root = document.getElementById("match");
+    if (busy || !root) return;
+    busy = true;
+    clearTimeout(timer);
+    controller?.abort();
+    pending = { url, data };
+    status(t("Sending request…"));
+    document.getElementById("retry-request").hidden = true;
+    updateBoard();
+    try {
+      const res = await fetch(url, {
+        method: "POST",
+        body: new URLSearchParams(data),
+        headers: { "X-Gomoku-Request": "true" },
+        cache: "no-store",
+      });
+      if (root !== document.getElementById("match")) return;
+      if (res.status === 401) {
+        location.reload();
+        return;
+      }
+      if (!res.ok) {
+        const error = await res.text();
+        if (root !== document.getElementById("match")) return;
+        pending = null;
+        status(error.trim());
+        busy = false;
+        await poll();
+        status(error.trim());
+        return;
+      }
+      const html = await res.text();
+      if (root !== document.getElementById("match")) return;
+      accept(html, url.split("/").pop());
+      pending = null;
+      status("");
+    } catch (e) {
+      if (root !== document.getElementById("match")) return;
+      status(
+        t("The request may have arrived. Retry to check its saved result."),
+      );
+      document.getElementById("retry-request").hidden = false;
+    } finally {
+      if (root === document.getElementById("match")) {
+        busy = false;
+        updateBoard();
+        schedule();
+      }
+    }
+  }
+  function resize(setup, n) {
+    setup.elements.cells.value = ".".repeat(n * n);
+    const board = setup.querySelector(".board");
+    board.className = "board size-" + n;
+    board.replaceChildren();
+    for (let i = 0; i < n * n; i++) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "cell";
+      button.dataset.cell = i;
+      button.dataset.stone = ".";
+      button.disabled = setup.elements.editor.value !== "true";
+      const coord = String.fromCharCode(65 + (i % n)) + (n - Math.floor(i / n));
+      button.setAttribute("aria-label", coord + " · " + t("Empty"));
+      button.title = button.getAttribute("aria-label");
+      const stone = document.createElement("span");
+      stone.className = "stone";
+      stone.setAttribute("aria-hidden", "true");
+      button.append(stone);
+      board.append(button);
+    }
+    draft = true;
+  }
+  document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-size]")) {
+      const form = e.target.form;
+      if (
+        draft &&
+        !confirm(t("Changing the size clears the position. Continue?"))
+      ) {
+        e.target.value = Math.sqrt(form.elements.cells.value.length);
+        return;
+      }
+      resize(form, Number(e.target.value));
+    }
+  });
+  document.addEventListener("click", (e) => {
+    const flip = e.target.closest("[data-flip]");
+    if (flip) {
+      document
+        .querySelector("#setup .board,#match .board,#puzzle-form .board")
+        ?.classList.toggle("flipped");
+      flip.closest("[popover]")?.hidePopover();
+      return;
+    }
+    const clear = e.target.closest("[data-clear]");
+    if (clear) {
+      const form = clear.form;
+      resize(form, Number(form.elements.size.value));
+      return;
+    }
+    if (e.target.closest("[data-select]")) e.target.select();
+    if (e.target.closest("#retry-request") && pending) {
+      send(pending.url, pending.data);
+      return;
+    }
+    const cell = e.target.closest("button[data-cell]");
+    if (!cell || cell.disabled) return;
+    const form = cell.closest("form");
+    if (form?.id === "setup" && form.elements.editor.value === "true") {
+      const i = Number(cell.dataset.cell),
+        paint = form.elements.paint.value,
+        cells = form.elements.cells.value;
+      form.elements.cells.value =
+        cells.slice(0, i) + paint + cells.slice(i + 1);
+      cell.dataset.stone = paint;
+      const coord = cell.title.split(" · ")[0];
+      cell.title =
+        coord +
+        " · " +
+        t(paint === "b" ? "Black" : paint === "w" ? "White" : "Empty");
+      cell.setAttribute("aria-label", cell.title);
+      draft = true;
+      return;
+    }
+    if (form?.id === "move-form") {
+      const data = new FormData(form);
+      data.set("cell", cell.dataset.cell);
+      data.set("request_id", crypto.randomUUID());
+      form.closest("[popover]")?.hidePopover();
+      send(form.action, data);
+      return;
+    }
+    if (form?.id === "puzzle-form") {
+      form.elements.cell.value = cell.dataset.cell;
+      form.requestSubmit();
+    }
+  });
+  document.addEventListener("keydown", (e) => {
+    const cell = e.target.closest(".cell");
+    if (!cell) return;
+    const board = cell.closest(".board"),
+      cells = [...board.querySelectorAll(".cell")],
+      n = Math.sqrt(cells.length),
+      i = cells.indexOf(cell),
+      step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
+    if (step !== undefined) {
+      e.preventDefault();
+      const flipped = board.classList.contains("flipped") ? -1 : 1;
+      let j = i + step * flipped;
+      while (j >= 0 && j < cells.length && cells[j].disabled)
+        j += step * flipped;
+      if (cells[j]) cells[j].focus();
+    }
+  });
+  document.addEventListener("submit", (e) => {
+    const form = e.target;
+    if (form.dataset.confirm && !confirm(form.dataset.confirm)) {
+      e.preventDefault();
+      return;
+    }
+    if (form.matches("[data-mutation]")) {
+      e.preventDefault();
+      if (busy || pending) return;
+      const data = new FormData(form);
+      data.set("request_id", crypto.randomUUID());
+      form.closest("[popover]")?.hidePopover();
+      send(form.action, data);
+    }
+  });
+  function hasUnsavedPosition() {
+    const setup = document.getElementById("setup");
+    if (setup?.elements.editor.value === "true")
+      return draft && /[bw]/.test(setup.elements.cells.value);
+    return draft;
+  }
+  window.addEventListener("beforeunload", (e) => {
+    if (hasUnsavedPosition() || pending) {
+      e.preventDefault();
+      e.returnValue = "";
+    }
+  });
+  document.addEventListener("htmx:confirm", (e) => {
+    if (
+      (busy || pending) &&
+      !confirm(t("Leave before the request result is known?"))
+    ) {
+      e.preventDefault();
+      return;
+    }
+    if (hasUnsavedPosition() && !confirm(t("Leave this unsaved position?")))
+      e.preventDefault();
+  });
+  document.addEventListener("htmx:beforeRequest", (e) => {
+    if (e.detail.target?.id === "content")
+      document
+        .querySelectorAll(".game-menu:popover-open")
+        .forEach((menu) => menu.hidePopover());
+  });
+  document.addEventListener("htmx:beforeSwap", (e) => {
+    if (e.detail.target?.id !== "content") return;
+    if ([401, 403].includes(e.detail.xhr.status)) {
+      e.detail.shouldSwap = false;
+      location.reload();
+      return;
+    }
+    if (e.detail.xhr.status >= 400) {
+      e.detail.shouldSwap = true;
+      e.detail.isError = false;
+    }
+  });
+  document.addEventListener("htmx:afterSwap", (e) => {
+    if (e.target.id === "content" || e.detail.target?.id === "content")
+      install();
+  });
+  window.addEventListener("popstate", () => location.reload());
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) schedule();
+  });
+  install();
+})();

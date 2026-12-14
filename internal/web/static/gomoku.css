@@ -1,0 +1,918 @@
+:root:not([data-theme="dark"]) {
+  --pico-font-family:
+    Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  --pico-font-size: 100%;
+  --pico-line-height: 1.55;
+  --pico-background-color: #f7f8fa;
+  --pico-color: #26364b;
+  --pico-h1-color: #15273d;
+  --pico-h2-color: #15273d;
+  --pico-h3-color: #15273d;
+  --pico-muted-color: #627185;
+  --pico-muted-border-color: #e3e8ee;
+  --pico-primary: #202e50;
+  --pico-primary-hover: #15223e;
+  --pico-primary-background: #202e50;
+  --pico-primary-border: #202e50;
+  --pico-primary-hover-background: #15223e;
+  --pico-primary-hover-border: #15223e;
+  --pico-primary-focus: #202e502b;
+  --pico-primary-inverse: #fff;
+  --pico-secondary: #526176;
+  --pico-secondary-background: #526176;
+  --pico-secondary-border: #526176;
+  --pico-form-element-background-color: #fff;
+  --pico-form-element-border-color: #d5dde5;
+  --pico-form-element-active-border-color: #202e50;
+  --pico-border-radius: 0.5rem;
+  --pico-card-background-color: #fff;
+  --pico-card-sectioning-background-color: #fbfcfd;
+  --pico-card-box-shadow: 0 2px 3px #13263d03;
+  --pico-block-spacing-vertical: 1.35rem;
+  --gomoku-nav-active-color: #202e50;
+  --gomoku-nav-active-background: #fff1cb;
+  --gomoku-header-background: #fff;
+}
+body {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+}
+.topbar,
+.app-nav,
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 2rem;
+  min-width: 0;
+}
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  background: var(--gomoku-header-background);
+}
+.brand-group,
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+.brand {
+  --pico-color: var(--pico-h1-color);
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--pico-color);
+  text-decoration: none;
+  font-size: 1.22rem;
+  letter-spacing: -0.04em;
+  white-space: nowrap;
+}
+.brand-mark {
+  display: block;
+  width: 46px;
+  height: 46px;
+  object-fit: contain;
+  flex-shrink: 0;
+  transform: scale(0.8);
+}
+.service-name {
+  border-left: 1px solid var(--pico-muted-border-color);
+  padding-left: 1rem;
+  margin-left: 0.4rem;
+  color: var(--pico-muted-color);
+  font-size: 0.92rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.app-nav {
+  --pico-nav-element-spacing-vertical: 0.65rem;
+  align-items: center;
+  gap: 1rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  font-size: 0.9rem;
+}
+.app-nav ul {
+  flex-wrap: wrap;
+}
+.app-nav ul:last-child {
+  flex-shrink: 0;
+}
+.app-nav a,
+.app-nav .nav-link {
+  color: var(--pico-muted-color);
+}
+.app-nav .nav-link {
+  display: inline-block;
+  width: auto;
+  margin: calc(var(--pico-nav-link-spacing-vertical) * -1)
+    calc(var(--pico-nav-link-spacing-horizontal) * -1);
+  border: 0;
+  border-radius: var(--pico-border-radius);
+  padding: var(--pico-nav-link-spacing-vertical)
+    var(--pico-nav-link-spacing-horizontal);
+  background: transparent;
+  box-shadow: none;
+  font: inherit;
+  line-height: inherit;
+  white-space: nowrap;
+}
+.app-nav .nav-link:focus-visible {
+  outline: 2px solid var(--pico-primary);
+  outline-offset: 2px;
+}
+.app-nav [data-nav][aria-current="page"] {
+  color: var(--gomoku-nav-active-color);
+  background: var(--gomoku-nav-active-background);
+  border-radius: var(--pico-border-radius);
+  font-weight: 600;
+  text-decoration: none;
+}
+.app-nav [role="button"] {
+  padding: 0.4rem 0.7rem;
+  font-size: inherit;
+}
+.container {
+  padding-block: 1.5rem;
+}
+button,
+[role="button"] {
+  --pico-form-element-spacing-vertical: 0.5rem;
+  --pico-form-element-spacing-horizontal: 0.8rem;
+  font-size: 0.9rem;
+}
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="file"]),
+select,
+textarea {
+  --pico-form-element-spacing-vertical: 0.55rem;
+  --pico-form-element-spacing-horizontal: 0.75rem;
+  font-size: 0.9rem;
+}
+label,
+legend {
+  font-size: 0.9rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --pico-font-family:
+      Inter, ui-sans-serif, -apple-system, BlinkMacSystemFont, "Segoe UI",
+      sans-serif;
+    --pico-font-size: 100%;
+    --pico-line-height: 1.55;
+    --pico-background-color: #101722;
+    --pico-color: #dfe7f3;
+    --pico-h1-color: #f0f4fa;
+    --pico-h2-color: #e7edf7;
+    --pico-h3-color: #e7edf7;
+    --pico-muted-color: #a0afc4;
+    --pico-muted-border-color: #2b384c;
+    --pico-primary: #ffcb67;
+    --pico-primary-hover: #ffda94;
+    --pico-primary-background: #ffc34d;
+    --pico-primary-border: #ffc34d;
+    --pico-primary-hover-background: #ffd17b;
+    --pico-primary-hover-border: #ffd17b;
+    --pico-primary-focus: #ffc34d40;
+    --pico-primary-inverse: #17243e;
+    --pico-secondary: #b4c3d9;
+    --pico-secondary-background: #35445b;
+    --pico-secondary-border: #63748e;
+    --pico-secondary-hover: #e1e9f6;
+    --pico-secondary-hover-background: #40526d;
+    --pico-secondary-hover-border: #94a6c0;
+    --pico-secondary-focus: #b4c3d933;
+    --pico-secondary-inverse: #f0f4fa;
+    --pico-form-element-background-color: #121c2a;
+    --pico-form-element-border-color: #42516a;
+    --pico-form-element-color: #e3ebf7;
+    --pico-form-element-placeholder-color: #8c9db5;
+    --pico-form-element-active-background-color: #172233;
+    --pico-form-element-active-border-color: #ffcb67;
+    --pico-form-element-focus-color: #ffc34d30;
+    --pico-form-element-selected-background-color: #ffc34d;
+    --pico-border-radius: 0.5rem;
+    --pico-card-background-color: #182231;
+    --pico-card-border-color: #2b384c;
+    --pico-card-sectioning-background-color: #1b2739;
+    --pico-card-box-shadow: 0 2px 4px #00000014;
+    --pico-block-spacing-vertical: 1.35rem;
+    --pico-code-background-color: #233147;
+    --pico-code-color: #bacbe3;
+    --pico-dropdown-background-color: #1b2739;
+    --pico-dropdown-border-color: #42516a;
+    --pico-dropdown-color: #dfe7f3;
+    --pico-dropdown-hover-background-color: #29384f;
+    --pico-accordion-active-summary-color: #ffcb67;
+    --pico-accordion-close-summary-color: #b4c3d9;
+    --pico-accordion-open-summary-color: #dfe7f3;
+    --pico-text-selection-color: #ffc34d35;
+    --gomoku-nav-active-color: #ffd27d;
+    --gomoku-nav-active-background: #3a3226;
+    --gomoku-header-background: #141d2a;
+  }
+  .badge.green {
+    background: #203d35;
+    color: #a0dcc2;
+  }
+}
+
+.game-menu {
+  width: 19rem;
+  max-width: calc(100vw - 2rem);
+  max-height: 80vh;
+  overflow: auto;
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-background-color);
+  color: var(--pico-color);
+  padding: 0.4rem;
+  box-shadow: var(--pico-card-box-shadow);
+}
+/* Keep the viewport fallback within the five positions browsers must support. */
+@supports (position-area: bottom span-right) {
+  .game-menu {
+    position-area: bottom span-right;
+    position-try-fallbacks:
+      flip-inline,
+      flip-block,
+      flip-inline flip-block,
+      bottom,
+      span-all;
+  }
+}
+.game-menu nav {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+.game-menu :is(a, button) {
+  display: block;
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: var(--pico-border-radius);
+  padding: 0.55rem 0.75rem;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: left;
+  text-decoration: none;
+}
+.game-menu :is(a, button):is(:hover, :focus-visible) {
+  background: var(--pico-secondary-background);
+  color: var(--pico-secondary-inverse);
+}
+.game-menu form {
+  margin: 0;
+  padding-top: 0.3rem;
+  border-top: 1px solid var(--pico-muted-border-color);
+}
+.setup-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.setup-heading > div {
+  min-width: 0;
+}
+.setup-heading h1 {
+  margin-bottom: 0.35rem;
+}
+.setup-heading p {
+  margin: 0;
+  color: var(--pico-muted-color);
+  font-size: 0.95rem;
+}
+/* Let the shell allocate the space left by its actual header, nav and footer.
+   Min-content tracks allow the document to grow when the form needs more room. */
+body:has(#setup) {
+  height: 100dvh;
+  display: grid;
+  grid-template-rows: auto auto minmax(min-content, 1fr) auto;
+}
+#content:has(#setup) {
+  display: flex;
+  flex-direction: column;
+  container: setup / inline-size;
+  padding-block: 1rem;
+}
+#setup {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  margin: 0;
+}
+.setup-layout {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.setup-layout > * {
+  min-width: 0;
+  margin: 0;
+}
+.setup-sidebar > section {
+  margin: 0;
+}
+#setup label {
+  margin-bottom: 0;
+}
+.setup-position-panel > p {
+  margin-bottom: 0.65rem;
+}
+#setup .setup-hint {
+  margin-top: 0.4rem;
+}
+#setup .setup-section-heading {
+  margin-bottom: 0.5rem;
+}
+.setup-position {
+  display: flex;
+  flex-direction: column;
+  container-type: inline-size;
+}
+.setup-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.setup-layout h2 {
+  font-size: 1.08rem;
+  margin: 0 0 0.65rem;
+}
+.setup-section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+.setup-section-heading h2 {
+  margin: 0;
+}
+.setup-text-action {
+  width: auto;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--pico-primary);
+  box-shadow: none;
+}
+.setup-position #editor-board,
+#setup-board {
+  container: setup-board / size;
+  flex: 1;
+  min-height: 16rem;
+  max-height: 100cqi;
+  min-width: 0;
+  margin: 0;
+}
+.setup-position .board {
+  width: min(100cqi, 100cqb);
+}
+#editor-board [class*="spare-pieces"] {
+  background: #f0d9b5;
+  border-radius: 0.3rem;
+}
+.setup-board-tools {
+  margin-top: 0.8rem;
+}
+.setup-board-tools p,
+.setup-hint {
+  color: var(--pico-muted-color);
+  font-size: 0.8rem;
+  margin: 0.7rem 0 0;
+}
+.setup-board-tools .button-row {
+  margin-top: 1rem;
+}
+.setup-board-tools button {
+  margin: 0;
+}
+.setup-position-panel {
+  padding: 1rem;
+  background: var(--pico-card-background-color);
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: var(--pico-border-radius);
+}
+.setup-position-panel > p {
+  font-size: 0.9rem;
+}
+.setup-position-panel > a {
+  font-size: 0.85rem;
+}
+.setup-position-panel .setup-hint {
+  font-size: 0.8rem;
+}
+.setup-position-panel > :last-child {
+  margin-bottom: 0;
+}
+.setup-match-panel {
+  padding-inline: 0.15rem;
+}
+#setup :is(input:not([type="radio"], [type="hidden"]), select) {
+  margin-bottom: 0.65rem;
+}
+body:has(#setup) > footer {
+  padding-block: 0.75rem;
+}
+.setup-color {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 0.5rem;
+}
+.setup-color legend {
+  margin-bottom: 0.35rem;
+}
+.setup-color label {
+  margin: 0;
+}
+.setup-create {
+  width: 100%;
+  margin: 0.65rem 0 0;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+@container setup (max-width: 42rem) {
+  .setup-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .setup-position {
+    display: block;
+  }
+  .setup-position #editor-board,
+  #setup-board {
+    container-type: normal;
+    min-height: 0;
+    max-height: none;
+  }
+  .setup-position .board {
+    width: 100%;
+  }
+}
+
+:root {
+  --gold: #e4ad30;
+  --board-background: #fff;
+  --board-line: #becad7;
+  --board-frame: #627991;
+  --board-hover: #dcebf9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --board-background: #182737;
+    --board-line: #43576d;
+    --board-frame: #8398af;
+    --board-hover: #254563;
+  }
+}
+body > #content {
+  flex: 1;
+}
+.container {
+  padding-block: 1.5rem;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.2rem;
+}
+.heading h1,
+.heading h2,
+.heading p {
+  margin: 0;
+}
+h1 {
+  font-size: 1.8rem;
+  overflow-wrap: anywhere;
+}
+h2 {
+  font-size: 1.1rem;
+}
+.game-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(240px, 1fr);
+  gap: 2rem;
+  align-items: start;
+}
+.game-layout > * {
+  min-width: 0;
+}
+.game-layout > section {
+  width: 100%;
+  max-width: 640px;
+}
+.board {
+  display: grid;
+  --n: 15;
+  grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--n), minmax(0, 1fr));
+  aspect-ratio: 1;
+  width: 100%;
+  padding: 0.9rem;
+  border: 2px solid var(--board-frame);
+  border-radius: 0.3rem;
+  background-color: var(--board-background);
+  background-size: 100% 100%;
+  background-origin: content-box;
+  background-repeat: no-repeat;
+  box-shadow: none;
+}
+
+.board .cell {
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  opacity: 1;
+}
+.cell:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.cell:not(:disabled):hover {
+  background-color: var(--board-hover);
+}
+.cell:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+  z-index: 2;
+}
+.stone {
+  width: 85%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.cell[data-stone="b"] .stone {
+  background: radial-gradient(circle at 35% 25%, #555, #141414 65%);
+  box-shadow: 0 2px 3px #0005;
+}
+.cell[data-stone="w"] .stone {
+  background: radial-gradient(circle at 35% 25%, #fff, #ddd 70%);
+  box-shadow: 0 2px 3px #0005;
+  border: 1px solid #888;
+}
+.cell.last .stone {
+  outline: 2px solid var(--gold);
+  outline-offset: -4px;
+}
+.board.flipped {
+  transform: rotate(180deg);
+}
+.board.preview {
+  pointer-events: none;
+  padding: 0.55rem;
+  border-width: 1px;
+}
+.size-9 {
+  --n: 9;
+}
+.size-13 {
+  --n: 13;
+}
+.size-15 {
+  --n: 15;
+}
+.size-19 {
+  --n: 19;
+}
+.panel {
+  padding-block: 1rem;
+  margin-bottom: 0;
+  border: 0;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  background: transparent;
+}
+.panel:first-child {
+  padding-top: 0;
+}
+.panel > h2 {
+  margin-bottom: 1rem;
+}
+.panel > :last-child {
+  margin-bottom: 0;
+}
+.panel form + form {
+  margin-top: 0.65rem;
+}
+.panel form > button:not(.text-action) {
+  width: 100%;
+}
+.hint {
+  font-size: 0.8rem;
+  color: var(--pico-muted-color);
+  margin-top: 0.7rem;
+}
+.text-action {
+  width: auto;
+  margin: 0;
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--pico-primary);
+  box-shadow: none;
+  font-size: 0.9rem;
+}
+.turn {
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--gomoku-nav-active-background);
+  color: var(--gomoku-nav-active-color);
+}
+.badge {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 5px;
+  padding: 0.2rem 0.6rem;
+  background: var(--pico-card-sectioning-background-color);
+  color: var(--pico-muted-color);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+.badge.green {
+  background: #eaf4ef;
+  color: #2d695b;
+}
+@media (prefers-color-scheme: dark) {
+  .badge.green {
+    background: #203d35;
+    color: #a0dcc2;
+  }
+}
+.notice {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #c19b35;
+}
+.error {
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #c94c4c;
+}
+.history {
+  font-size: 0.85rem;
+  max-height: 18rem;
+  overflow: auto;
+  padding-left: 1.5rem;
+  column-count: 2;
+}
+.history .empty {
+  list-style: none;
+  margin-left: -1rem;
+  column-span: all;
+}
+.actions {
+  display: flex;
+  gap: 0.6rem;
+}
+.actions form {
+  flex: 1;
+}
+.actions form + form {
+  margin: 0;
+}
+.paint {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-top: 1rem;
+}
+.paint label {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+}
+.paint input {
+  margin: 0;
+}
+.paint legend {
+  font-size: 0.85rem;
+  margin-bottom: 0.6rem;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 1rem;
+}
+.game-card {
+  padding: 0;
+  margin: 0;
+  position: relative;
+}
+.card-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  padding: 1rem;
+  border-radius: 0.5rem;
+}
+.card-link p {
+  margin: 0.75rem 0 0.25rem;
+}
+.card-link small {
+  color: var(--pico-muted-color);
+}
+.card-link:hover,
+.card-link:focus-visible,
+.puzzle-card:hover,
+.puzzle-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+.puzzle-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 1rem;
+}
+.puzzle-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  text-decoration: none;
+  color: inherit;
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.85rem;
+}
+.puzzle-card.completed {
+  border: 2px solid #428a54;
+}
+.join {
+  max-width: 480px;
+  margin: 2rem auto;
+}
+.skip {
+  position: absolute;
+  left: -999px;
+}
+.skip:focus {
+  left: 1rem;
+  top: 1rem;
+  z-index: 100;
+}
+footer {
+  text-align: center;
+  color: var(--pico-muted-color);
+  padding: 2rem;
+}
+#connection-status {
+  font-size: 0.875rem;
+  margin-top: 0.8rem;
+}
+#game-menu nav > details {
+  padding: 0.55rem 0.75rem;
+  margin: 0;
+}
+#game-menu details form {
+  margin-top: 0.75rem;
+}
+.match-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.match-heading h1 {
+  margin: 0;
+}
+.match-heading > button {
+  width: auto;
+  flex-shrink: 0;
+  margin: 0;
+}
+.game-menu :disabled {
+  color: var(--pico-muted-color);
+  opacity: 0.5;
+}
+[hidden] {
+  display: none !important;
+}
+@media (max-width: 700px) {
+  .game-layout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+  .container,
+  .app-nav {
+    padding-inline: 1rem;
+  }
+  .app-nav {
+    gap: 0.5rem;
+  }
+  h1 {
+    font-size: 1.4rem;
+  }
+  .puzzle-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 480px) {
+  .app-nav {
+    --pico-nav-element-spacing-horizontal: 0.3rem;
+    font-size: 0.85rem;
+    gap: 0.5rem;
+  }
+  .board {
+    padding: 0.6rem;
+  }
+  .heading {
+    flex-wrap: wrap;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0s !important;
+    transition-duration: 0s !important;
+  }
+}
+.size-9 {
+  background-image: url("/static/board9.svg");
+}
+.size-13 {
+  background-image: url("/static/board13.svg");
+}
+.size-15 {
+  background-image: url("/static/board15.svg");
+}
+.size-19 {
+  background-image: url("/static/board19.svg");
+}
+@media (prefers-color-scheme: dark) {
+  .size-9 {
+    background-image: url("/static/board9-dark.svg");
+  }
+  .size-13 {
+    background-image: url("/static/board13-dark.svg");
+  }
+  .size-15 {
+    background-image: url("/static/board15-dark.svg");
+  }
+  .size-19 {
+    background-image: url("/static/board19-dark.svg");
+  }
+}
+/* Native text inputs and selects share a baseline and outer height. */
+input:not(
+  [type="hidden"],
+  [type="checkbox"],
+  [type="radio"],
+  [type="range"],
+  [type="file"]
+),
+select {
+  line-height: 1.55;
+  height: calc(0.9rem * 1.55 + 1.1rem + 2px);
+}
+
+@media(prefers-color-scheme:dark){.cell[data-stone=b] .stone{border:1px solid #61748b}}
+
+.fireworks {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 100;
+}
