@@ -424,14 +424,6 @@
     }
   });
   document.addEventListener("click", (e) => {
-    const flip = e.target.closest("[data-flip]");
-    if (flip) {
-      document
-        .querySelector("#setup .board,#match .board,#puzzle-form .board")
-        ?.classList.toggle("flipped");
-      flip.closest("[popover]")?.hidePopover();
-      return;
-    }
     const clear = e.target.closest("[data-clear]");
     if (clear) {
       const form = clear.form;
@@ -480,10 +472,9 @@
       step = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -n, ArrowDown: n }[e.key];
     if (step !== undefined) {
       e.preventDefault();
-      const flipped = board.classList.contains("flipped") ? -1 : 1;
-      let j = i + step * flipped;
+      let j = i + step;
       while (j >= 0 && j < cells.length && cells[j].disabled)
-        j += step * flipped;
+        j += step;
       if (cells[j]) cells[j].focus();
     }
   });

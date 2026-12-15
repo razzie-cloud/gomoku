@@ -88,6 +88,24 @@ func TestHostIdentityOriginAndCSP(t *testing.T) {
 	}
 }
 
+func TestSingleGameCreator(t *testing.T) {
+	f := newHTTPFixture(t, store.New(nil))
+	for _, path := range []string{"/matches/new", "/create"} {
+		r := httptest.NewRequest("GET", f.cfg.Origin+path, nil)
+		f.sign(r, f.owner, false)
+		w := response(f.handler, r)
+		body := w.Body.String()
+		if w.Code != 200 || !strings.Contains(body, `id="editor-board"`) || !strings.Contains(body, `name="cells" value="`+game.Empty(15).Cells+`"`) || !strings.Contains(body, `name="turn"`) {
+			t.Fatalf("editable empty creator at %s: status %d", path, w.Code)
+		}
+		for _, removed := range []string{`id="new-game-menu"`, `Switch to normal game`, `Create a custom game`} {
+			if strings.Contains(body, removed) {
+				t.Fatalf("obsolete creator UI %q at %s", removed, path)
+			}
+		}
+	}
+}
+
 func TestCreateFailureRetainsCustomDraftAndRetryID(t *testing.T) {
 	s := store.New(testdb.Open(t, 1))
 	s.Bot = func(context.Context, game.Position, int) (int, error) { return 0, bot.ErrUnavailable }

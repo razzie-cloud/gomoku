@@ -141,7 +141,11 @@ a puzzle also plays the effect. Losses, draws, spectators and reopened games do
 not trigger it. Reduced-motion preferences suppress the animation; it never
 blocks controls and stops on navigation or undo.
 
-The Board style selector switches between traditional stones at intersections
+New game opens the editable creator with an empty board; `/create` remains an alias
+for existing links. There is no separate normal-game creator. The page heading is New game.
+The new-game creator places Board size and Board style directly under Match details.
+The Board style selector sits below the other settings in match and puzzle
+sidebars; overview pages omit it. It switches between traditional stones at intersections
 and O/X pieces centered in boxes (Black is X; White is O). It also applies to
 previews and turn indicators. Style and the selected new-game board size are
 saved in local browser storage, scoped by verified user UUID on the protected

@@ -1,5 +1,4 @@
 {
-  "%s moves first. Connect five or more pieces to win.": "%s kezd. Öt vagy több összefüggő bábuval nyerhetsz.",
   "Gomoku": "Amőba",
   "Skip to content": "Ugrás a tartalomra",
   "Razzie Cloud home": "Razzie Cloud kezdőlap",
@@ -16,7 +15,6 @@
   "Custom starting position": "Egyéni kezdőállás",
   "Use an empty board": "Üres tábla használata",
   "Leave this unsaved position?": "Elhagyod ezt a nem mentett állást?",
-  "Flip board": "Tábla megfordítása",
   "Starting position": "Kezdőállás",
   "Freestyle: five or more stones in a row wins. Black moves first on an empty board.": "Szabad szabályok: öt vagy több kő egy sorban győzelmet ér. Üres táblán fekete kezd.",
   "Place pieces": "Bábuk elhelyezése",
@@ -138,7 +136,7 @@
   "Custom game": "Egyéni játszma",
   "Find the forcing sequence. Plan your attack through every reply.": "Találd meg a kényszerítő lépéssort. Tervezd meg a támadást az ellenfél összes válaszára.",
   "%s to move · win in %d": "%s következik · győzelem %d lépésben",
-  "Choose your side and play a guest or a Gomoku bot.": "Válassz oldalt, és játssz vendéggel vagy gépi amőbaellenféllel.",
+  "Choose your color and play a guest or a Gomoku bot.": "Válassz színt, és játssz vendéggel vagy gépi amőbaellenféllel.",
   "Next unfinished puzzle →": "Következő megoldatlan feladvány →",
   "Collection complete": "Minden feladvány megoldva",
   "Last unfinished puzzle": "Utolsó megoldatlan feladvány",

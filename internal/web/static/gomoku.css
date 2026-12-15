@@ -334,6 +334,9 @@ body:has(#setup) {
 #setup .setup-hint {
   margin-top: 0.4rem;
 }
+#setup .setup-custom-hint {
+  margin-bottom: 0.9rem;
+}
 #setup .setup-section-heading {
   margin-bottom: 0.5rem;
 }
@@ -360,16 +363,6 @@ body:has(#setup) {
 }
 .setup-section-heading h2 {
   margin: 0;
-}
-.setup-text-action {
-  width: auto;
-  flex-shrink: 0;
-  margin: 0;
-  padding: 0.3rem 0.2rem;
-  border: 0;
-  background: transparent;
-  color: var(--pico-primary);
-  box-shadow: none;
 }
 .setup-position #editor-board,
 #setup-board {
@@ -463,17 +456,7 @@ body:has(#setup) > footer {
   .setup-position {
     display: block;
   }
-  .setup-text-action {
-  width: auto;
-  flex-shrink: 0;
-  margin: 0;
-  padding: 0.3rem 0.2rem;
-  border: 0;
-  background: transparent;
-  color: var(--pico-primary);
-  box-shadow: none;
-}
-.setup-position #editor-board,
+  .setup-position #editor-board,
   #setup-board {
     container-type: normal;
     min-height: 0;
@@ -604,9 +587,6 @@ h2 {
 .cell.last .stone {
   outline: 2px solid var(--gold);
   outline-offset: -4px;
-}
-.board.flipped {
-  transform: rotate(180deg);
 }
 .board.preview {
   pointer-events: none;

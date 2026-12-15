@@ -317,7 +317,7 @@ func (s *Server) list(w http.ResponseWriter, r *http.Request) {
 func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 	p := s.page(r, "New game")
 	p.Active = "new"
-	p.Editor = r.URL.Path == "/create"
+	p.Editor = true
 	p.RestoreSize = !r.URL.Query().Has("size")
 	n, _ := strconv.Atoi(r.URL.Query().Get("size"))
 	if !game.ValidSize(n) {
@@ -343,7 +343,7 @@ func setupForm(r *http.Request) store.Setup {
 func (s *Server) create(w http.ResponseWriter, r *http.Request) {
 	p := s.page(r, "New game")
 	p.Active = "new"
-	p.Editor = r.Form.Get("editor") == "true"
+	p.Editor = true
 	p.Setup = setupForm(r)
 	p.Setup.CreatorName = p.User.Name
 	p.Position = p.Setup.Initial

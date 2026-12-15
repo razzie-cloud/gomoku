@@ -330,7 +330,8 @@ fixtures were not configured. Nothing was published or deployed.
 
 ### Selector placement and puzzle thumbnail follow-up
 
-Placed the selector in the creator, match and puzzle sidebars. Sessions, Archive and the puzzle overview omit it. The match
+Moved the selector from the page header to the bottom of the creator, match and
+puzzle sidebars. Sessions, Archive and the puzzle overview omit it. The match
 selector remains outside the polling fragment; puzzle responses reapply the
 saved choice after replacing their fragment. Creator selectors share the final
 button's edges and the other selectors' height.
@@ -374,6 +375,19 @@ both themes and mobile/tablet/desktop layouts, with refreshed screenshots review
 for alignment. Build, vet, full tests, race tests and parent localization checks
 passed. Database/real-engine fixtures remain unconfigured.
 
+## Single New game creator — 2026-12-15
+
+New game now opens the editable empty-board creator directly. Removed the creator
+choice popover, normal/custom heading and switching links. `/create` remains an
+alias; failed creation always retains the editable form.
+
+Build, vet, full tests, race tests, puzzle preparation (35 definitions) and parent
+localization checks passed. The handler regression verifies both creator URLs.
+The production-template browser fixture passed English/Hungarian, light/dark and
+390/768/1440 layouts, editing and HTMX navigation; refreshed `board-ox-*` screenshots
+include the simplified creator. Desktop light, tablet dark and Hungarian mobile
+dark screenshots were visually inspected. Database/real-engine acceptance was
+not run for this change; the browser fixture uses no database.
 
 ## Player labels follow board style — 15 December 2026
 
