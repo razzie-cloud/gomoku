@@ -26,6 +26,46 @@ var prepared []byte
 var Legacy = buildLegacy()
 var All = load()
 
+//go:embed data/alternatives.json
+var alternativesJSON []byte
+
+// Alternatives are derived proofs, separate from immutable published definitions.
+var alternatives = loadAlternatives()
+
+func loadAlternatives() map[string]map[string][]*Node {
+	var out map[string]map[string][]*Node
+	if err := json.Unmarshal(alternativesJSON, &out); err != nil {
+		panic(err)
+	}
+	for id, positions := range out {
+		p, ok := Get(id)
+		if !ok {
+			panic("unknown alternative puzzle: " + id)
+		}
+		for cells, nodes := range positions {
+			pos := game.Position{Size: p.Initial.Size, Cells: cells, Turn: p.Initial.Turn}
+			if pos.Validate() != nil || pos.Winner() != "" {
+				panic("invalid alternative position")
+			}
+			for _, n := range nodes {
+				if err := VerifyContinuation(pos, n, p.Turns); err != nil {
+					panic("invalid alternative proof: " + id)
+				}
+			}
+		}
+	}
+	return out
+}
+
+// VerifyContinuation independently checks a derived proof against every defense.
+func VerifyContinuation(pos game.Position, n *Node, budget int) error {
+	turns, err := verifyNode(pos, n, budget)
+	if err == nil && turns > budget {
+		return game.ErrInvalid
+	}
+	return err
+}
+
 func load() []Puzzle {
 	var out []Puzzle
 	if e := json.Unmarshal(prepared, &out); e != nil {
@@ -136,8 +176,15 @@ func Play(ctx context.Context, p Puzzle, history []int) (game.Position, bool, er
 		if e := ctx.Err(); e != nil {
 			return pos, false, e
 		}
-		if n != nil && cell != n.Move {
-			return pos, false, game.ErrInvalid
+		selected := n
+		if selected == nil || selected.Move != cell {
+			selected = nil
+			for _, candidate := range alternatives[p.ID][pos.Cells] {
+				if candidate.Move == cell {
+					selected = candidate
+					break
+				}
+			}
 		}
 		q, e := pos.Play(cell)
 		if e != nil {
@@ -149,6 +196,7 @@ func Play(ctx context.Context, p Puzzle, history []int) (game.Position, bool, er
 			}
 			return q, true, nil
 		}
+		n = selected
 		if n == nil || i+1 >= p.Turns {
 			return pos, false, game.ErrInvalid
 		}

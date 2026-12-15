@@ -14,6 +14,7 @@ import (
 
 func run() error {
 	input := flag.String("input", "internal/puzzle/data/forcing-v1.json", "prepared bundle")
+	output := flag.String("output", "", "write all verified alternative continuations to this JSON file")
 	flag.Parse()
 	raw, e := os.ReadFile(*input)
 	if e != nil {
@@ -26,6 +27,7 @@ func run() error {
 	ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
 	defer cancel()
 	seen := map[string]bool{}
+	alternatives := map[string]map[string][]*puzzle.Node{}
 	for _, p := range definitions {
 		if seen[p.ID] {
 			return fmt.Errorf("duplicate ID: %s", p.ID)
@@ -47,6 +49,29 @@ func run() error {
 		}
 		if len(roots) != 1 || roots[0] != p.Proof.Move {
 			return fmt.Errorf("ambiguous forcing start: %s", p.ID)
+		}
+		branches, err := puzzleprep.Alternatives(ctx, p)
+		if err != nil {
+			return err
+		}
+		alternatives[p.ID] = branches
+	}
+	rawAlternatives, err := json.MarshalIndent(alternatives, "", "  ")
+	if err != nil {
+		return err
+	}
+	rawAlternatives = append(rawAlternatives, '\n')
+	if *output != "" {
+		if err := os.WriteFile(*output, rawAlternatives, 0644); err != nil {
+			return err
+		}
+	} else {
+		committed, err := os.ReadFile("internal/puzzle/data/alternatives.json")
+		if err != nil {
+			return err
+		}
+		if string(committed) != string(rawAlternatives) {
+			return fmt.Errorf("alternative proofs are stale; regenerate with -output internal/puzzle/data/alternatives.json")
 		}
 	}
 	fmt.Printf("Verified %d unique forcing puzzles against every legal defense.\n", len(definitions))

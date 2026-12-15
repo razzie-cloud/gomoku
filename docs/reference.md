@@ -157,8 +157,18 @@ proofs or future moves. The server replays each submitted decision from the
 immutable definition and persists completion only after a verified win.
 
 Run `go run ./cmd/puzzleprep` inside the module to recheck the bundle, its proofs,
-shortest continuous-four lengths and forcing starts. The bounded search is used
-only by preparation/tests; the HTTP process follows prepared proofs. The approach
+shortest continuous-four lengths and forcing starts. Use `go run ./cmd/puzzleprep -output internal/puzzle/data/alternatives.json` to
+regenerate the derived alternative proofs. The default command checks that this
+file is current. Preparation enumerates every continuous-four winning move at
+every reachable attacking position within the remaining advertised move budget,
+including every immediate winning placement. Each alternative is independently
+verified against every legal defense. The server accepts these alternatives
+instead of requiring the original single line. Quiet strategies outside
+continuous-four search are not classified by this verifier.
+
+The bounded search is used only by preparation/tests; the HTTP process follows
+prepared proofs. Derived alternatives are stored separately so published puzzle
+IDs, definitions and completions remain unchanged. The approach
 uses the established [threat-space search](https://renju.se/rif/proof/Go-Moku.pdf)
 model. No new runtime dependency or external puzzle dataset is needed.
 
