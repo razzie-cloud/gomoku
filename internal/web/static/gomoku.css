@@ -937,3 +937,17 @@ select {
 @media (prefers-color-scheme: dark) {
   .turn-stone[data-stone="b"] { border: 1px solid #61748b; }
 }
+
+.play-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .75rem;
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--pico-muted-border-color);
+}
+
+.puzzle-panel {
+  border-bottom: 0;
+}

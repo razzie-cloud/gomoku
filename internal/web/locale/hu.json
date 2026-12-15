@@ -72,7 +72,7 @@
   "Puzzle %d": "%d. feladvány",
   "Completed": "Teljesítve",
   "Win in %d": "Győzelem %d lépésben",
-  "All puzzles": "Összes feladvány",
+  "← Puzzles": "← Feladványok",
   "Puzzle completed": "Feladvány teljesítve",
   "Black to move · win in %d": "Fekete következik · győzelem %d lépésben",
   "Every move must force a win against any reply.": "Minden lépésnek győzelmet kell kikényszerítenie az ellenfél bármely válasza ellen.",
