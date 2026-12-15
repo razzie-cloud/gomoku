@@ -578,11 +578,13 @@ h2 {
   border-radius: 50%;
   pointer-events: none;
 }
-.cell[data-stone="b"] .stone {
+.cell[data-stone="b"] .stone,
+.turn-stone[data-stone="b"] {
   background: radial-gradient(circle at 35% 25%, #555, #141414 65%);
   box-shadow: 0 2px 3px #0005;
 }
-.cell[data-stone="w"] .stone {
+.cell[data-stone="w"] .stone,
+.turn-stone[data-stone="w"] {
   background: radial-gradient(circle at 35% 25%, #fff, #ddd 70%);
   box-shadow: 0 2px 3px #0005;
   border: 1px solid #888;
@@ -653,7 +655,8 @@ h2 {
   display: inline-flex;
   align-items: center;
   gap: 0.65rem;
-  padding: 0.6rem 0.8rem;
+  /* Balance the font’s visible height inside the badge. */
+  padding: 0.68rem 0.8rem 0.52rem;
   border-radius: var(--pico-border-radius);
   background: var(--gomoku-nav-active-background);
   color: var(--gomoku-nav-active-color);
@@ -915,4 +918,22 @@ select {
   height: 100%;
   pointer-events: none;
   z-index: 100;
+}
+
+.turn-stone {
+  display: inline-block;
+  width: 0.85em;
+  height: 0.85em;
+  flex: 0 0 0.85em;
+  /* Center against the visible letters rather than the full line box. */
+  transform: translateY(-0.08em);
+  border-radius: 50%;
+}
+.match-status {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+@media (prefers-color-scheme: dark) {
+  .turn-stone[data-stone="b"] { border: 1px solid #61748b; }
 }
