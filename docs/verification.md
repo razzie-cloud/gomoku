@@ -280,3 +280,30 @@ No templates, interface strings or persistence behavior changed.
   checks. The test database was isolated on loopback and removed afterwards.
   No images or real Rapfi acceptance were rerun, and nothing was committed,
   pushed or deployed.
+
+
+## Puzzle startup and healthcheck cost — 15 December 2026
+
+- Moved exhaustive published-definition and branching-proof verification out of
+  package initialization into `TestEveryBundledProofIsValid`. The test includes
+  retired definitions, every legal defense, unchanged initial stones, turn
+  counts, ordered moves and complete alternative coverage. Runtime only decodes
+  the embedded JSON/gzip; database seed immutability checks remain unchanged.
+- Build, vet, full tests (104 passing), race tests and `go run ./cmd/puzzleprep`
+  passed. Offline preparation verified all 35 prepared definitions and branching
+  alternatives. Optional database, browser and real Rapfi fixtures were not set
+  up for this startup-only change.
+- Measured the published v1.2.0 image in disposable containers on the production
+  server, without network, secrets or volumes. Go initialization tracing showed
+  8,878 ms in the puzzle package before the change, exceeding the live three-second
+  healthcheck timeout. With the final statically built binary copied into a
+  disposable container from the same image, decoding took 321 ms and the process
+  finished in under a second. Its exit code was correctly nonzero because the
+  isolated container had no listening HTTP server. Diagnostic containers were
+  removed; the fixed binary was not installed into live service containers.
+- No commit or image was published. Production requires a release containing
+  this change before a deployment can use it.
+- The authorized parent `make deploy-latest` selected the existing v1.2.0
+  image and stopped during consumer rollout with `gomoku (0/2 ready)` after
+  exhausting convergence. The operator environment sets `DEPLOY_TIMEOUT=900`;
+  preparation and sequential remote inspections add to that 15-minute wait.

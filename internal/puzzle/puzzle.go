@@ -7,7 +7,6 @@ import (
 	"compress/gzip"
 	_ "embed"
 	"encoding/json"
-	"fmt"
 	"io"
 
 	"github.com/razzie-cloud/gomoku/internal/game"
@@ -77,6 +76,7 @@ func current() []Puzzle {
 var alternativesJSON []byte
 
 // Alternatives are derived proofs, separate from immutable published definitions.
+// Startup only decodes the bundle; tests and puzzleprep verify every proof.
 var alternatives = loadAlternatives()
 
 func loadAlternatives() map[string]map[string][]*Node {
@@ -95,53 +95,6 @@ func loadAlternatives() map[string]map[string][]*Node {
 	if err := json.Unmarshal(raw, &out); err != nil {
 		panic(err)
 	}
-	for id, positions := range out {
-		p, ok := Get(id)
-		if !ok {
-			panic("unknown alternative puzzle: " + id)
-		}
-		for cells, nodes := range positions {
-			pos := game.Position{Size: p.Initial.Size, Cells: cells, Turn: p.Initial.Turn}
-			if pos.Validate() != nil || pos.Winner() != "" {
-				panic("invalid alternative position")
-			}
-			added := map[byte]int{}
-			for i, c := range []byte(cells) {
-				initial := p.Initial.Cells[i]
-				if initial != '.' && initial != c {
-					panic("alternative changed initial stones")
-				}
-				if initial == '.' && c != '.' {
-					added[c]++
-				}
-			}
-			if added['b'] != added['w'] {
-				panic("invalid alternative turn")
-			}
-			remaining := p.Turns - added['b']
-			if len(nodes) == 0 {
-				panic("missing alternative continuation")
-			}
-			previous := -1
-			for _, n := range nodes {
-				if n == nil || n.Move <= previous {
-					panic("unordered or duplicate alternative move")
-				}
-				previous = n.Move
-				if err := VerifyContinuation(pos, n, remaining); err != nil {
-					panic("invalid alternative proof: " + id)
-				}
-			}
-		}
-	}
-	for _, p := range Definitions() {
-		if p.Proof == nil {
-			continue
-		}
-		if len(out[p.ID][p.Initial.Cells]) == 0 {
-			panic("missing alternative puzzle: " + p.ID)
-		}
-	}
 	return out
 }
 
@@ -158,11 +111,6 @@ func load(raw []byte) []Puzzle {
 	var out []Puzzle
 	if e := json.Unmarshal(raw, &out); e != nil {
 		panic(e)
-	}
-	for _, p := range out {
-		if e := Verify(p); e != nil {
-			panic(fmt.Sprintf("invalid prepared puzzle %s: %v", p.ID, e))
-		}
 	}
 	return out
 }

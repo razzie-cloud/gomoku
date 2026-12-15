@@ -24,6 +24,11 @@ only PostgreSQL. Exact GET/HEAD probes are private; neither public host exposes
 health or readiness. Back up the entire database, including capabilities and
 puzzle completions. No compatibility migration from another game is needed.
 
+Bundled puzzle definitions and branching proofs are decoded at startup without
+replaying their solutions. Exhaustive verification of every published and retired
+proof runs in tests and offline preparation. The `healthcheck` subcommand only
+requests the cached local readiness endpoint; it does not verify puzzle proofs.
+
 ## Routes and authorization
 
 The protected host serves `/matches/new`, `/create`, `/matches`,
