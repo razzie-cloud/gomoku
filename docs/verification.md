@@ -198,3 +198,18 @@ deployed.
   `make test-localization` passed. Database and real-engine acceptance were not
   enabled for this CSS-only change; browser rendering used local template fixtures.
   Nothing was committed, pushed or deployed.
+
+
+## Twelve additional forcing puzzles — 15 December 2026
+
+Appended immutable IDs `forcing-v1-19` through `forcing-v1-30`, numbered 19–30.
+The original 18 definitions remain unchanged. The additions are locally generated
+15×15 arrangements with ten four-move, one five-move and one six-move forcing
+wins. Each has one continuous-four start at its advertised depth, no shorter
+continuous-four solution, and a proof checked against every legal defense.
+The collection now contains 30 puzzles. Duplicate-position tests also reject
+rotations, reflections and color-swapped copies.
+
+Build, vet, ordinary tests, race tests and `go run ./cmd/puzzleprep` passed.
+HTTP fixture tests required execution outside the restricted listener sandbox.
+No templates, interface strings or persistence behavior changed.

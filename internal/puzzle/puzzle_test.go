@@ -9,11 +9,11 @@ import (
 func TestEveryPublishedPuzzleHasVerifiedSolution(t *testing.T) {
 	seen, positions := map[string]bool{}, map[string]bool{}
 	for _, p := range All {
-		if seen[p.ID] || positions[p.Initial.Cells] {
+		if seen[p.ID] || positions[canonicalPosition(p.Initial)] {
 			t.Fatal("duplicate puzzle", p.ID)
 		}
 		seen[p.ID] = true
-		positions[p.Initial.Cells] = true
+		positions[canonicalPosition(p.Initial)] = true
 		if e := Verify(p); e != nil {
 			t.Fatal(p.ID, e)
 		}
@@ -99,4 +99,35 @@ func TestLegacyBookmarksAndDefinitionsSurvive(t *testing.T) {
 	if !found {
 		t.Fatal("legacy replay")
 	}
+}
+
+// Treat rotations, reflections and color swaps as the same puzzle layout.
+func canonicalPosition(p game.Position) string {
+	best := ""
+	for transform := 0; transform < 8; transform++ {
+		for swap := 0; swap < 2; swap++ {
+			cells := make([]byte, len(p.Cells))
+			for i, c := range []byte(p.Cells) {
+				x, y := i%p.Size, i/p.Size
+				if transform >= 4 {
+					x = p.Size - 1 - x
+				}
+				for rotation := 0; rotation < transform%4; rotation++ {
+					x, y = p.Size-1-y, x
+				}
+				if swap == 1 {
+					if c == 'b' {
+						c = 'w'
+					} else if c == 'w' {
+						c = 'b'
+					}
+				}
+				cells[y*p.Size+x] = c
+			}
+			if candidate := string(cells); best == "" || candidate < best {
+				best = candidate
+			}
+		}
+	}
+	return best
 }

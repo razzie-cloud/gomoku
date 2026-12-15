@@ -138,11 +138,12 @@ blocks controls and stops on navigation or undo.
 
 ## Puzzles
 
-Edition `forcing-v1` contains 18 original midgame positions on 15×15 boards:
-thirteen wins in four moves, four wins in five, and one win in six. They were
-prepared from local Rapfi games with quiet deviations, then independently proved
-using continuous-four threat search. These are multi-move attacks with one
-verified forcing start at the advertised depth and no shorter continuous-four
+Edition `forcing-v1` contains 30 original midgame positions on 15×15 boards:
+twenty-three wins in four moves, five wins in five, and two wins in six. The
+first 18 were prepared from local Rapfi games with quiet deviations; the next 12
+were prepared from deterministic, locally generated midgame arrangements. All
+were independently proved using continuous-four threat search. These are
+multi-move attacks with one verified forcing start at the advertised depth and no shorter continuous-four
 solution. This does not claim exhaustive uniqueness among all possible quiet
 (non-forcing) Gomoku strategies.
 

@@ -12,7 +12,7 @@ your last move and its reply: a human opponent approves/rejects, while a bot
 accepts immediately. Completed games enter Archive; owners can also archive,
 resume or permanently delete games. Sessions and Archive preview the saved board.
 
-The current collection has 18 original midgame puzzles on 15×15 boards, with
+The current collection has 30 original midgame puzzles on 15×15 boards, with
 forcing wins in four to six attacking moves. Every position has a unique
 continuous-four start at its advertised depth and no shorter continuous-four
 solution. The server follows an independently checked proof covering every legal

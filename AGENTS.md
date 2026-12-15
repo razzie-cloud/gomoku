@@ -33,7 +33,7 @@ IDs. Preserve completion on repeated startup.
 
 Use local PicoCSS/HTMX, escaped Go templates, external JS and the shared account
 header CSS unchanged. The shell, menus and creators mirror Chess; boards use
-Sudoku's theme palette. The current 18-puzzle forcing edition is prepared offline
+Sudoku's theme palette. The current 30-puzzle forcing edition is prepared offline
 with four-to-six-move proof chains. Keep legacy definitions/progress accessible
 by their old IDs when introducing a new edition. Keep the board mounted on moves/polls, reject stale states,
 keep uncertain request IDs for retries, guard unsaved setup drafts and retain form
