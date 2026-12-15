@@ -211,6 +211,7 @@ func TestBrowserBotAndPuzzle(t *testing.T) {
 	}
 
 	b.Run(`assert([...document.querySelectorAll('.cell')].every(c=>c.disabled),'solved board unlocked');`)
+	b.Run(`assert(el('[data-next-puzzle]').getAttribute('href')===` + browser.Quote("/puzzles/"+puzzle.All[1].ID) + `,'next unfinished destination');window.puzzleShell=el('header');el('[data-next-puzzle]').click();await wait(()=>location.pathname===` + browser.Quote("/puzzles/"+puzzle.All[1].ID) + `&&document.querySelector('#puzzle-form'));assert(el('header')===puzzleShell,'next puzzle replaced shell');`)
 	done, e := s.Completed(t.Context(), f.owner)
 	if e != nil || !done[p.ID] {
 		t.Fatal("completion not persisted", e)

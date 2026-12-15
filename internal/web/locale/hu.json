@@ -137,5 +137,8 @@
   "Custom game": "Egyéni játszma",
   "Find the forcing sequence. Plan your attack through every reply.": "Találd meg a kényszerítő lépéssort. Tervezd meg a támadást az ellenfél összes válaszára.",
   "%s to move · win in %d": "%s következik · győzelem %d lépésben",
-  "Choose your color and play a guest or a Gomoku bot.": "Válassz színt, és játssz vendéggel vagy gépi amőbaellenféllel."
+  "Choose your color and play a guest or a Gomoku bot.": "Válassz színt, és játssz vendéggel vagy gépi amőbaellenféllel.",
+  "Next unfinished puzzle →": "Következő megoldatlan feladvány →",
+  "Collection complete": "Minden feladvány megoldva",
+  "Last unfinished puzzle": "Utolsó megoldatlan feladvány"
 }

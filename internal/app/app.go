@@ -51,6 +51,7 @@ type Page struct {
 	Puzzles                                                                   []puzzle.Puzzle
 	Puzzle                                                                    *puzzle.Puzzle
 	Completed                                                                 map[string]bool
+	NextPuzzle                                                                string
 	Solved                                                                    bool
 	History                                                                   []int
 }
@@ -536,7 +537,33 @@ func (s *Server) puzzle(w http.ResponseWriter, r *http.Request) {
 			}
 		}
 	}
+	completed, e := s.store.Completed(r.Context(), p.User.ID)
+	if e != nil {
+		s.failure(w, r, e)
+		return
+	}
+	p.Completed = completed
+	p.NextPuzzle = nextPuzzle(item.ID, completed)
 	p.CanPlay = !p.Solved
 	p.Base = "/puzzles/" + item.ID
 	s.render(w, r, "puzzle", p, status)
+}
+
+// nextPuzzle stays within the current edition and wraps past completed puzzles.
+func nextPuzzle(id string, completed map[string]bool) string {
+	for _, collection := range [][]puzzle.Puzzle{puzzle.All, puzzle.Legacy} {
+		for i, item := range collection {
+			if item.ID != id {
+				continue
+			}
+			for offset := 1; offset < len(collection); offset++ {
+				next := collection[(i+offset)%len(collection)]
+				if !completed[next.ID] {
+					return "/puzzles/" + next.ID
+				}
+			}
+			return ""
+		}
+	}
+	return ""
 }
