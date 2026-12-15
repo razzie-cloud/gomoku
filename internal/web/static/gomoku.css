@@ -944,10 +944,45 @@ select {
   flex-wrap: wrap;
   gap: .75rem;
   margin-top: 1rem;
-  padding-top: 1rem;
-  border-top: 1px solid var(--pico-muted-border-color);
+  padding-block: 1rem;
+  border-block: 1px solid var(--pico-muted-border-color);
 }
 
 .puzzle-panel {
+  padding-top: 0;
   border-bottom: 0;
+}
+
+.puzzle-branches {
+  display: grid;
+  gap: 2rem;
+}
+.puzzle-branch {
+  min-width: 0;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--pico-muted-border-color);
+}
+.puzzle-branch:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.puzzle-branch > section,
+.puzzle-branch > aside {
+  min-width: 0;
+}
+.puzzle-branch form {
+  margin: 0;
+}
+.puzzle-panel .turn {
+  margin-top: 1rem;
+}
+.puzzle-panel .turn:first-child {
+  margin-top: 0;
+}
+.branch-label {
+  overflow-wrap: anywhere;
+  color: var(--pico-muted-color);
+}
+.puzzle-summary {
+  font-weight: 600;
 }

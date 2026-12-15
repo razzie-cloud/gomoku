@@ -53,7 +53,8 @@ type Page struct {
 	Completed                                                                 map[string]bool
 	NextPuzzle                                                                string
 	Solved                                                                    bool
-	History                                                                   []int
+	PuzzleState                                                               puzzle.State
+	PuzzleBranches                                                            []PuzzleBranch
 }
 
 func (p Page) LastCell() int {
@@ -500,42 +501,43 @@ func (s *Server) puzzle(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	p.Puzzle = &item
-	p.Position = item.Initial
-	p.CanPlay = true
+
+	p.PuzzleState = puzzle.InitialState(item)
 	status := 200
 	if r.Method == "POST" {
-		if json.Unmarshal([]byte(r.Form.Get("history")), &p.History) != nil || len(p.History) > item.Turns {
+		var moves []puzzle.Decision
+		if err := json.Unmarshal([]byte(r.Form.Get("decisions")), &moves); err != nil {
 			s.failure(w, r, store.ErrInvalid)
 			return
 		}
-		base, done, e := puzzle.Play(r.Context(), item, p.History)
-		if e != nil {
-			s.failure(w, r, e)
-			return
-		}
-		p.Position = base
-		p.Solved = done
-		cell, e := game.ParseCell(item.Initial.Size, r.Form.Get("cell"))
-		if e != nil || done {
+		state, err := puzzle.Replay(r.Context(), item, moves)
+		if err != nil {
 			s.failure(w, r, store.ErrInvalid)
 			return
 		}
-		history := append(append([]int{}, p.History...), cell)
-		pos, solved, e := puzzle.Play(r.Context(), item, history)
-		if e != nil {
+		p.PuzzleState = state
+		cell, err := game.ParseCell(item.Initial.Size, r.Form.Get("cell"))
+		if err != nil {
+			s.failure(w, r, store.ErrInvalid)
+			return
+		}
+		advanced, err := puzzle.Advance(r.Context(), item, state, puzzle.Decision{Branch: r.Form.Get("branch"), Cell: cell})
+		if err != nil {
 			p.Error = p.T("Try another move. Find a forced win.")
 			status = 422
 		} else {
-			p.History = history
-			p.Position = pos
-			p.Solved = solved
+			p.PuzzleState = advanced
 		}
-		if p.Solved {
-			if e = s.store.Complete(r.Context(), p.User.ID, item.ID); e != nil {
-				s.failure(w, r, e)
+		if p.PuzzleState.Done() {
+			if err := s.store.Complete(r.Context(), p.User.ID, item.ID); err != nil {
+				s.failure(w, r, err)
 				return
 			}
 		}
+	}
+	p.Solved = p.PuzzleState.Done()
+	for _, b := range p.PuzzleState.Boards {
+		p.PuzzleBranches = append(p.PuzzleBranches, PuzzleBranch{Language: p.Language, Board: b, Base: "/puzzles/" + item.ID, Moves: p.PuzzleState.Moves})
 	}
 	completed, e := s.store.Completed(r.Context(), p.User.ID)
 	if e != nil {
@@ -551,6 +553,23 @@ func (s *Server) puzzle(w http.ResponseWriter, r *http.Request) {
 
 // nextPuzzle stays within the current edition and wraps past completed puzzles.
 func nextPuzzle(id string, completed map[string]bool) string {
+	// Old bookmarks stay playable, while their navigation follows the current
+	// collection so it never offers another superseded replacement.
+	for _, old := range puzzle.Original {
+		if old.ID != id {
+			continue
+		}
+		for _, current := range puzzle.All {
+			if current.Number == old.Number {
+				if current.ID != id && !completed[current.ID] {
+					return "/puzzles/" + current.ID
+				}
+				id = current.ID
+				break
+			}
+		}
+		break
+	}
 	for _, collection := range [][]puzzle.Puzzle{puzzle.All, puzzle.Legacy} {
 		for i, item := range collection {
 			if item.ID != id {

@@ -147,30 +147,64 @@ multi-move attacks with one verified forcing start at the advertised depth and n
 solution. This does not claim exhaustive uniqueness among all possible quiet
 (non-forcing) Gomoku strategies.
 
-Each embedded proof records an attacking placement and the mandatory defensive
-block. At preparation/startup, verification enumerates **every legal defensive
-placement**. A block follows the next proof node; any other defense must lose to
-an independently replayed immediate winning placement. A final fork covers both
-winning threats. Moves that permit a counter-win or leave an uncovered defense
-are rejected. The browser receives positions and its decision history, never
-proofs or future moves. The server replays each submitted decision from the
-immutable definition and persists completion only after a verified win.
+The current list replaces slots 3, 14, 15, 22 and 25 with new immutable
+`forcing-v2` IDs from `internal/puzzle/data/replacements.json`. Other slots keep
+their original IDs. Each replacement adds exactly one opposing stone and keeps
+every original stone, side to move, exact forcing proof and advertised move count.
 
-Run `go run ./cmd/puzzleprep` inside the module to recheck the bundle, its proofs,
-shortest continuous-four lengths and forcing starts. Use `go run ./cmd/puzzleprep -output internal/puzzle/data/alternatives.json` to
-regenerate the derived alternative proofs. The default command checks that this
-file is current. Preparation enumerates every continuous-four winning move at
-every reachable attacking position within the remaining advertised move budget,
-including every immediate winning placement. Each alternative is independently
-verified against every legal defense. The server accepts these alternatives
-instead of requiring the original single line. Quiet strategies outside
-continuous-four search are not classified by this verifier.
+| Slot | Added stone | Original maximum boards | Current maximum boards |
+| --- | --- | ---: | ---: |
+| 3 | Black D9 | 4 | 1 |
+| 14 | Black C11 | 6 | 1 |
+| 15 | White H6 | 7 | 1 |
+| 22 | White L9 | 5 | 1 |
+| 25 | Black B13 | 5 | 1 |
 
-The bounded search is used only by preparation/tests; the HTTP process follows
-prepared proofs. Derived alternatives are stored separately so published puzzle
-IDs, definitions and completions remain unchanged. The approach
-uses the established [threat-space search](https://renju.se/rif/proof/Go-Moku.pdf)
-model. No new runtime dependency or external puzzle dataset is needed.
+Preparation and regression tests enforce **at most three displayed boards** for
+every possible prepared winning path in the current collection. The check sums
+all representative child branches recursively, rather than counting only the
+largest individual split. It never hides winning moves to meet the limit. The
+original versions remain accessible by their original links and retain their
+completion rows. Their Next unfinished links follow the current collection.
+New versions have independent completion; previous completions are not copied.
+
+Published proofs retain their original forcing chain. A separate compressed
+bundle extends them with alternative attacking moves and branching proofs for
+quiet attacks. Every legal defensive placement must have a verified winning
+continuation; missing, duplicate, reordered, counter-winning or over-budget
+replies are rejected. The independent verifier uses the game rules rather than
+the preparation search's incremental window counts.
+
+As in Chess, play expands distinct defensive continuations into separate boards.
+Every displayed line must reach an actual win before completion is persisted;
+finished boards remain locked. Defenses with an identical complete prepared
+continuation share one representative board, chosen near the attacking move.
+All defenses are verified even when only their representative is displayed.
+Multiple immediate winning last moves are accepted on one board, without another
+split. The browser submits branch IDs and attacking decisions only. The server
+reconstructs positions, branches, remaining moves and completion from those
+decisions; client boards or completion flags are never accepted. Ordinary moves
+retain mounted boards and the shared header.
+
+Run `go run ./cmd/puzzleprep` to check all 35 published forcing definitions,
+reproduce the branching bundle, and enforce the three-board limit on the current
+30-puzzle list. Regenerate with
+`go run ./cmd/puzzleprep -output internal/puzzle/data/alternatives.json.gz`.
+The output is deterministic compressed JSON, separate from immutable published
+definitions and saved completions. No search runs during HTTP puzzle play.
+
+Preparation uses a bounded proof format, analogous to Chess's single-fork limit:
+a prepared strategy may contain one quiet branching attack on each complete
+line, with continuous-four continuations, within the advertised attacking-move
+budget. All legal attacking intersections are examined in that format, rather
+than only four-creating moves. The retained original `forcing-v1` definitions also keep the independently
+verified quiet first moves 3/F9, 14/D11, 18/F11, 22/K9 and 25/D13. It does not claim exhaustive
+classification of strategies requiring multiple quiet attacks. Resource budget
+exhaustion or cancellation fails preparation without publishing partial results.
+
+The approach extends the existing
+[threat-space search](https://renju.se/rif/proof/Go-Moku.pdf) model without a new
+runtime dependency or external puzzle dataset.
 
 Published definitions remain immutable. The 32 introductory `tactics-v1` puzzles
 are retained in storage and remain accessible by their original links, including

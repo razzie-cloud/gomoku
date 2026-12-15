@@ -28,3 +28,20 @@ func TestNextPuzzle(t *testing.T) {
 		}
 	}
 }
+
+func TestReplacementNavigationUsesCurrentIDsAndRetainsOldLinks(t *testing.T) {
+	for _, replacement := range puzzle.Replacements {
+		original := puzzle.Original[replacement.Number-1]
+		previous := puzzle.All[(replacement.Number+len(puzzle.All)-2)%len(puzzle.All)]
+		if got := nextPuzzle(previous.ID, nil); got != "/puzzles/"+replacement.ID {
+			t.Fatal("current navigation offered retired puzzle", got)
+		}
+		if got := nextPuzzle(original.ID, nil); got != "/puzzles/"+replacement.ID {
+			t.Fatal("retired bookmark did not offer new replacement", got)
+		}
+		expected := puzzle.All[replacement.Number%len(puzzle.All)]
+		if got := nextPuzzle(original.ID, map[string]bool{replacement.ID: true}); got != "/puzzles/"+expected.ID {
+			t.Fatal("retired bookmark did not follow current collection navigation", got)
+		}
+	}
+}

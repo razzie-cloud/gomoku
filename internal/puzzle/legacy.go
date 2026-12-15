@@ -2,7 +2,6 @@
 package puzzle
 
 import (
-	"context"
 	"fmt"
 	"github.com/razzie-cloud/gomoku/internal/game"
 )
@@ -70,37 +69,4 @@ func forced(p game.Position, color string) bool {
 		}
 	}
 	return true
-}
-
-// Play proves each attacking move wins against every legal defense, then shows
-// a deterministic defense. Clients submit only their own decisions, never boards.
-func playLegacy(ctx context.Context, p Puzzle, history []int) (game.Position, bool, error) {
-	pos := p.Initial
-	if len(history) > p.Turns {
-		return pos, false, game.ErrInvalid
-	}
-	for i, cell := range history {
-		q, e := pos.Play(cell)
-		if e != nil {
-			return pos, false, e
-		}
-		if q.Winner() == p.Initial.Turn {
-			if i != len(history)-1 {
-				return pos, false, game.ErrInvalid
-			}
-			return q, true, nil
-		}
-		if i+1 >= p.Turns || !forced(q, p.Initial.Turn) {
-			return pos, false, game.ErrInvalid
-		}
-		reply, e := game.TacticalReply(ctx, q)
-		if e != nil {
-			return pos, false, e
-		}
-		pos, e = q.Play(reply)
-		if e != nil {
-			return pos, false, e
-		}
-	}
-	return pos, false, nil
 }

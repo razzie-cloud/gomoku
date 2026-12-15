@@ -1,7 +1,11 @@
 package puzzleprep
 
 import (
+	"bytes"
+	"compress/gzip"
+	"context"
 	"encoding/json"
+	"io"
 	"os"
 	"testing"
 
@@ -9,8 +13,17 @@ import (
 	"github.com/razzie-cloud/gomoku/internal/puzzle"
 )
 
-func TestAllAlternativeContinuations(t *testing.T) {
-	raw, err := os.ReadFile("../puzzle/data/alternatives.json")
+func TestPreparedBranchingAlternativesAreCurrent(t *testing.T) {
+	raw, err := os.ReadFile("../puzzle/data/alternatives.json.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := gzip.NewReader(bytes.NewReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	raw, err = io.ReadAll(r)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -18,8 +31,10 @@ func TestAllAlternativeContinuations(t *testing.T) {
 	if err := json.Unmarshal(raw, &committed); err != nil {
 		t.Fatal(err)
 	}
-	foundE7 := false
-	for _, p := range puzzle.All {
+	for _, p := range puzzle.Definitions() {
+		if p.Proof == nil {
+			continue
+		}
 		branches, err := Alternatives(t.Context(), p)
 		if err != nil {
 			t.Fatal(p.ID, err)
@@ -29,39 +44,75 @@ func TestAllAlternativeContinuations(t *testing.T) {
 		if string(want) != string(got) {
 			t.Fatal(p.ID, "stale alternatives")
 		}
-		var walk func([]int)
-		walk = func(history []int) {
-			pos, done, err := puzzle.Play(t.Context(), p, history)
-			if err != nil {
-				t.Fatal(p.ID, history, err)
-			}
-			if done {
-				return
-			}
-			nodes := branches[pos.Cells]
-			if len(nodes) == 0 {
-				t.Fatal(p.ID, history, "no continuation")
-			}
-			allowed := map[int]bool{}
-			for _, n := range nodes {
-				allowed[n.Move] = true
-				if p.Number == 6 && len(history) == 2 && game.Coordinate(pos.Size, n.Move) == "E7" {
-					foundE7 = true
-				}
-				walk(append(append([]int{}, history...), n.Move))
-			}
-			for cell, c := range pos.Cells {
-				if c != '.' || allowed[cell] {
-					continue
-				}
-				if _, _, err := puzzle.Play(t.Context(), p, append(append([]int{}, history...), cell)); err == nil {
-					t.Fatal(p.ID, history, cell, "unproved move accepted")
-				}
-			}
-		}
-		walk(nil)
 	}
-	if !foundE7 {
-		t.Fatal("puzzle 6 third move E7 missing")
+}
+func TestThirdMoveE7InPuzzle6(t *testing.T) {
+	p := puzzle.All[5]
+	s := puzzle.InitialState(p)
+	for _, move := range []int{p.Proof.Move, p.Proof.Next.Move, (15-7)*15 + 4} {
+		var err error
+		s, err = puzzle.Advance(t.Context(), p, s, puzzle.Decision{Branch: s.Boards[0].ID, Cell: move})
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(s.Boards) != 1 {
+		t.Fatal("finishing alternatives should not branch")
+	}
+	for _, win := range game.WinningCells(s.Boards[0].Position, p.Initial.Turn) {
+		end, err := puzzle.Advance(t.Context(), p, s, puzzle.Decision{Branch: s.Boards[0].ID, Cell: win})
+		if err != nil || !end.Done() {
+			t.Fatal("winning last move rejected", err)
+		}
+	}
+}
+func TestBranchingPreparationBudgetAndCancellation(t *testing.T) {
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+	if _, err := BranchingAlternatives(ctx, puzzle.All[0], 100); err != context.Canceled {
+		t.Fatal("cancellation ignored", err)
+	}
+	if _, err := BranchingAlternatives(t.Context(), puzzle.All[0], 1); err != ErrBudget {
+		t.Fatal(err)
+	}
+}
+
+func TestCurrentCollectionNeverExceedsThreeDisplayedBoards(t *testing.T) {
+	raw, err := os.ReadFile("../puzzle/data/alternatives.json.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := gzip.NewReader(bytes.NewReader(raw))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	raw, err = io.ReadAll(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var committed map[string]map[string][]*Node
+	if err := json.Unmarshal(raw, &committed); err != nil {
+		t.Fatal(err)
+	}
+	expectedOld := map[int]int{3: 4, 14: 6, 15: 7, 22: 5, 25: 5}
+	for _, p := range puzzle.All {
+		maximum, err := MaximumBoards(p, committed[p.ID])
+		if err != nil {
+			t.Fatal(p.ID, err)
+		}
+		if maximum > MaxCollectionBoards {
+			t.Fatalf("puzzle %d has %d boards, limit %d", p.Number, maximum, MaxCollectionBoards)
+		}
+		if _, replaced := expectedOld[p.Number]; replaced && maximum != 1 {
+			t.Fatal("replacement branch regression", p.Number, maximum)
+		}
+	}
+	for number, expected := range expectedOld {
+		p := puzzle.Original[number-1]
+		maximum, err := MaximumBoards(p, committed[p.ID])
+		if err != nil || maximum != expected {
+			t.Fatal("old branch fixture changed", p.ID, maximum, err)
+		}
 	}
 }

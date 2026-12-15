@@ -316,7 +316,52 @@ func TestNewPuzzleEditionPreservesLegacyDefinitionsAndProgress(t *testing.T) {
 		t.Fatal("legacy completion lost", e)
 	}
 	var count int
-	if e = s.DB.QueryRowContext(ctx, `SELECT count(*) FROM puzzle_definitions WHERE id LIKE 'forcing-v1-%'`).Scan(&count); e != nil || count != len(puzzle.All) {
+	if e = s.DB.QueryRowContext(ctx, `SELECT count(*) FROM puzzle_definitions WHERE id LIKE 'forcing-v1-%'`).Scan(&count); e != nil || count != len(puzzle.Original) {
 		t.Fatal("new edition not added", count, e)
+	}
+}
+
+func TestPuzzleReplacementsPreserveOriginalDefinitionsAndCompletions(t *testing.T) {
+	s := New(testdb.Open(t, 1))
+	ctx := t.Context()
+	owner := uuid.NewString()
+	before := map[string]string{}
+	for _, replacement := range puzzle.Replacements {
+		original := puzzle.Original[replacement.Number-1]
+		if err := s.Complete(ctx, owner, original.ID); err != nil {
+			t.Fatal(err)
+		}
+		var raw []byte
+		if err := s.DB.QueryRowContext(ctx, `SELECT definition FROM puzzle_definitions WHERE id=$1`, original.ID).Scan(&raw); err != nil {
+			t.Fatal(err)
+		}
+		before[original.ID] = string(raw)
+	}
+	if _, err := s.DB.ExecContext(ctx, `DELETE FROM puzzle_definitions WHERE id LIKE 'forcing-v2-%'`); err != nil {
+		t.Fatal(err)
+	}
+	if err := db.Migrate(ctx, s.DB); err != nil {
+		t.Fatal(err)
+	}
+	for _, replacement := range puzzle.Replacements {
+		original := puzzle.Original[replacement.Number-1]
+		var raw []byte
+		if err := s.DB.QueryRowContext(ctx, `SELECT definition FROM puzzle_definitions WHERE id=$1`, original.ID).Scan(&raw); err != nil || string(raw) != before[original.ID] {
+			t.Fatal("published definition changed", original.ID, err)
+		}
+		var exists bool
+		if err := s.DB.QueryRowContext(ctx, `SELECT EXISTS(SELECT 1 FROM puzzle_definitions WHERE id=$1)`, replacement.ID).Scan(&exists); err != nil || !exists {
+			t.Fatal("replacement not seeded", replacement.ID, err)
+		}
+	}
+	completed, err := s.Completed(ctx, owner)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, replacement := range puzzle.Replacements {
+		old := puzzle.Original[replacement.Number-1]
+		if !completed[old.ID] || completed[replacement.ID] {
+			t.Fatal("replacement overwrote progress identity", old.ID)
+		}
 	}
 }

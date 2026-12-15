@@ -34,7 +34,15 @@ IDs. Preserve completion on repeated startup.
 Use local PicoCSS/HTMX, escaped Go templates, external JS and the shared account
 header CSS unchanged. The shell, menus and creators mirror Chess; boards use
 Sudoku's theme palette. The current 30-puzzle forcing edition is prepared offline
-with four-to-six-move proof chains. Keep legacy definitions/progress accessible
+with four-to-six-move proof chains. Current content overlays five one-stone
+`forcing-v2` replacements on the original slots; keep all old definitions, links
+and completions. Preparation/tests cap every possible displayed winning path in
+current puzzles at three boards (sum branches, not just individual forks).
+Derived alternatives add one quiet branching
+attack per prepared strategy, followed by verified forcing continuations. Every
+legal defense is verified; equivalent complete continuations share a displayed
+board. Replay all branch decisions and require every displayed line to win before
+completion. Multiple winning last moves stay on one board. Keep legacy definitions/progress accessible
 by their old IDs when introducing a new edition. Keep the board mounted on moves/polls, reject stale states,
 keep uncertain request IDs for retries, guard unsaved setup drafts and retain form
 values on errors. Public shells omit cloud identity. Check edges/centerlines,

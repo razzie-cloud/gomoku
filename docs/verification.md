@@ -213,3 +213,70 @@ rotations, reflections and color-swapped copies.
 Build, vet, ordinary tests, race tests and `go run ./cmd/puzzleprep` passed.
 HTTP fixture tests required execution outside the restricted listener sandbox.
 No templates, interface strings or persistence behavior changed.
+
+## Branching puzzle alternatives — 15 December 2026
+
+- Reused Chess's offline proof / decision replay / required branch completion
+  pattern. Quiet attacks verify every legal defense; identical complete
+  continuations share a representative board. Immediate winning alternatives
+  remain on one board. Published definitions, IDs and saved completion rows are
+  unchanged. The bounded single-quiet-attack format is documented in the reference.
+- Deterministic `puzzleprep` regeneration/checks passed for all 30 puzzles. The
+  compressed derived bundle contains 15,374 positions; quiet branching proofs
+  occur in puzzles 3, 10, 14, 15, 18, 22 and 25. Budget/cancellation failures do
+  not publish partial output. Startup checks remaining move budgets and rejects
+  malformed, incomplete, duplicate or reordered proofs.
+- Build, vet, full tests and the full race suite passed against a disposable
+  `postgres:17-alpine` bound to loopback, with random test schemas. A final
+  focused puzzle/preparation race run also covered the draw-boundary regression.
+  Existing database definition/progress preservation checks passed.
+- Independent tests prove the quiet first moves 3/F9, 14/D11, 18/F11, 22/K9 and
+  25/D13 against every legal reply using production rules rather than compiler
+  counts. An exhaustive two-turn oracle checks every attack, defense and final
+  placement for both colors, including counter-wins. Additional tests cover
+  missing/duplicate/forged defensive proofs, omitted lines, locked solved boards,
+  terminal draws, alternative last moves and HTTP decision-size limits.
+- Installed Brave passed both the existing bot/puzzle scenario and the new
+  branching scenario. English/Hungarian × light/dark × 390/768/1440 layouts
+  passed square-board, overflow and board/sidebar/status alignment checks. All
+  displayed lines were solved through HTTP; completion/fireworks waited for all
+  lines, solved boards stayed locked, and ordinary moves retained board/header
+  DOM. No unexpected browser or CSP errors occurred. Screenshots were saved to
+  `/tmp/gomoku-branch-screenshots`; desktop/tablet/mobile representatives were
+  inspected visually. `make test-localization` passed.
+- Images and real Rapfi acceptance were not rerun for this puzzle-only change.
+  Nothing was committed, pushed, published or deployed. The isolated test
+  database container was removed after verification.
+
+## Similar replacements with at most three boards — 15 December 2026
+
+- Replaced current slots 3, 14, 15, 22 and 25 under immutable IDs
+  `forcing-v2-03`, `forcing-v2-14`, `forcing-v2-15`, `forcing-v2-22` and
+  `forcing-v2-25`. Each differs from its original by exactly one added opposing
+  stone: Black D9, Black C11, White H6, White L9 and Black B13 respectively.
+  Every original stone, side to move, exact forcing proof and advertised move
+  count is unchanged. All five replacements have one displayed board.
+- `puzzleprep` now checks all 35 prepared definitions and enforces a three-board
+  limit for the current 30-puzzle list. The checker explores every prepared
+  winning choice and recursively sums representative defensive branches. It
+  does not hide winning moves to meet the limit. The older five definitions and
+  branching proofs remain available by their original links. Old completions
+  stay attached to their old IDs; replacements have independent progress.
+- Regression tests cover the minimal one-stone differences, unchanged tactics,
+  current branch limits, retained old 4/6/7/5/5-board fixtures, unique seeds,
+  old/new bookmark lookup and navigation. Disposable PostgreSQL tests simulate
+  adding the replacements to a pre-replacement database and confirm that old
+  definitions/completions survive unchanged. Old bookmarks offer the replacement
+  when it is unfinished, then continue through the current collection.
+- The puzzle navigation row has matching upper/lower dividers and equal vertical
+  padding. English/Hungarian × light/dark × 390/768/1440 production templates
+  passed geometry and screenshot checks. The maintained browser test verifies
+  replacement cards, excludes retired cards and plays the current three-board
+  puzzle 10 through completion. Screenshots are in
+  `/tmp/gomoku-replacement-screenshots` and `/tmp/gomoku-divider-screenshots`;
+  representative desktop/tablet/mobile captures were inspected visually.
+- Build, vet, full tests/race, deterministic preparation and parent localization
+  checks passed. The old-bookmark navigation refinement also passed focused race
+  checks. The test database was isolated on loopback and removed afterwards.
+  No images or real Rapfi acceptance were rerun, and nothing was committed,
+  pushed or deployed.

@@ -1,9 +1,11 @@
 package puzzle
 
 import (
+	"context"
 	"encoding/json"
-	"github.com/razzie-cloud/gomoku/internal/game"
 	"testing"
+
+	"github.com/razzie-cloud/gomoku/internal/game"
 )
 
 func TestEveryPublishedPuzzleHasVerifiedSolution(t *testing.T) {
@@ -25,7 +27,7 @@ func TestEveryPublishedPuzzleHasVerifiedSolution(t *testing.T) {
 		}
 		history := []int{}
 		for {
-			pos, done, e := Play(t.Context(), p, history)
+			pos, done, e := playLine(t.Context(), p, history)
 			if e != nil {
 				t.Fatal(p.ID, e)
 			}
@@ -58,7 +60,7 @@ func TestEveryPublishedPuzzleHasVerifiedSolution(t *testing.T) {
 func TestPuzzleRejectsForgedHistoryAndProofs(t *testing.T) {
 	p := All[0]
 	for _, h := range [][]int{{-1}, {1000}, {0, 1, 2, 3, 4, 5, 6, 7, 8}} {
-		if _, _, e := Play(t.Context(), p, h); e == nil {
+		if _, _, e := playLine(t.Context(), p, h); e == nil {
 			t.Fatal("accepted history", h)
 		}
 	}
@@ -89,7 +91,7 @@ func TestLegacyBookmarksAndDefinitionsSurvive(t *testing.T) {
 	found := false
 	for i, c := range p.Initial.Cells {
 		if c == '.' {
-			_, done, e := Play(t.Context(), p, []int{i})
+			_, done, e := playLine(t.Context(), p, []int{i})
 			if e == nil && done {
 				found = true
 				break
@@ -130,4 +132,18 @@ func canonicalPosition(p game.Position) string {
 		}
 	}
 	return best
+}
+
+// Canonical and legacy fixtures follow one board. Multi-board behavior is tested
+// through Replay/Advance directly in play_test.go.
+func playLine(ctx context.Context, p Puzzle, history []int) (game.Position, bool, error) {
+	moves := []Decision{}
+	for _, cell := range history {
+		moves = append(moves, Decision{Branch: "b0", Cell: cell})
+	}
+	state, err := Replay(ctx, p, moves)
+	if err != nil {
+		return game.Position{}, false, err
+	}
+	return state.Boards[0].Position, state.Done(), nil
 }

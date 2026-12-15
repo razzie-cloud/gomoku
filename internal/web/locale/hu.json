@@ -140,5 +140,15 @@
   "Choose your color and play a guest or a Gomoku bot.": "Válassz színt, és játssz vendéggel vagy gépi amőbaellenféllel.",
   "Next unfinished puzzle →": "Következő megoldatlan feladvány →",
   "Collection complete": "Minden feladvány megoldva",
-  "Last unfinished puzzle": "Utolsó megoldatlan feladvány"
+  "Last unfinished puzzle": "Utolsó megoldatlan feladvány",
+  "Puzzle completed · all required lines complete": "Feladvány teljesítve · minden szükséges változat kész",
+  "%s · %s. Complete every defense line.": "%s · %s. Oldd meg az összes védekezési változatot.",
+  "%d active board": "%d aktív tábla",
+  "%d active boards": "%d aktív tábla",
+  "%d completed line": "%d kész változat",
+  "%d completed lines": "%d kész változat",
+  "Equivalent defenses share one board.": "Az egyenértékű védekezések közös táblán jelennek meg.",
+  "Line complete": "Változat kész",
+  "%d move remaining": "%d lépés van hátra",
+  "%d moves remaining": "%d lépés van hátra"
 }

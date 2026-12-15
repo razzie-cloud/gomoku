@@ -181,13 +181,18 @@ func TestBrowserBotAndPuzzle(t *testing.T) {
 	b.Run(`assert(!document.querySelector('.fireworks'),'unfinished puzzle celebrated');`)
 	history := []int{}
 	for {
-		pos, solved, e := puzzle.Play(t.Context(), p, history)
+		decisions := []puzzle.Decision{}
+		for _, cell := range history {
+			decisions = append(decisions, puzzle.Decision{Branch: "b0", Cell: cell})
+		}
+		state, e := puzzle.Replay(t.Context(), p, decisions)
 		if e != nil {
 			t.Fatal(e)
 		}
-		if solved {
+		if state.Done() {
 			break
 		}
+		pos := state.Boards[0].Position
 		node := p.Proof
 		for i := 0; i < len(history) && node != nil; i++ {
 			node = node.Next
@@ -206,7 +211,7 @@ func TestBrowserBotAndPuzzle(t *testing.T) {
 		}
 		history = append(history, cell)
 		b.Eval(fmt.Sprintf(`document.querySelector('[data-cell="%d"]').click()`, cell))
-		waitPage(t, b, fmt.Sprintf(`document.querySelector('input[name=history]')&&JSON.parse(document.querySelector('input[name=history]').value).length===%d`, len(history)))
+		waitPage(t, b, fmt.Sprintf(`document.querySelector('input[name=decisions]')&&JSON.parse(document.querySelector('input[name=decisions]').value).length===%d`, len(history)))
 		b.Run(`assert(!!document.querySelector('.fireworks')===(el('#puzzle-form').dataset.solved==='true'),'puzzle celebration differs from completion');`)
 	}
 

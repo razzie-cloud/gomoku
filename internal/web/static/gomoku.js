@@ -383,7 +383,7 @@
       send(form.action, data);
       return;
     }
-    if (form?.id === "puzzle-form") {
+    if (form?.matches(".puzzle-move")) {
       form.elements.cell.value = cell.dataset.cell;
       form.requestSubmit();
     }
@@ -407,6 +407,11 @@
   });
   document.addEventListener("submit", (e) => {
     const form = e.target;
+    if (form.matches(".puzzle-move")) {
+      e.preventDefault();
+      playPuzzle(form);
+      return;
+    }
     if (form.dataset.confirm && !confirm(form.dataset.confirm)) {
       e.preventDefault();
       return;
@@ -420,6 +425,53 @@
       send(form.action, data);
     }
   });
+  async function playPuzzle(form) {
+    if (busy) return;
+    const root = document.getElementById("puzzle-form");
+    const data = new FormData(form);
+    busy = true;
+    const requestController = new AbortController();
+    controller = requestController;
+    try {
+      const response = await fetch(form.action, {
+        method: "POST", body: new URLSearchParams(data),
+        signal: requestController.signal,
+      });
+      if (document.getElementById("puzzle-form") !== root) return;
+      if ([401,403].includes(response.status)) { location.reload(); return; }
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      if (document.getElementById("puzzle-form") !== root) return;
+      const next = page.getElementById("puzzle-form");
+      if (!next || ![200,422].includes(response.status)) throw new Error("puzzle response");
+      const focus = document.activeElement?.closest(".puzzle-branch")?.id;
+      const focusedCell = document.activeElement?.dataset.cell;
+      // Retain every existing board and its buttons through ordinary moves.
+      next.querySelectorAll(".puzzle-branch").forEach((branch) => {
+        const previous = root.querySelector("#" + CSS.escape(branch.id) + " .board");
+        const board = branch.querySelector(".board");
+        if (!previous) return;
+        const incoming = board.querySelectorAll(".cell");
+        previous.querySelectorAll(".cell").forEach((cell,i) => {
+          const update = incoming[i];
+          for (const attr of ["data-stone","aria-label","title","class"])
+            cell.setAttribute(attr,update.getAttribute(attr));
+          cell.disabled = update.disabled;
+        });
+        board.replaceWith(previous);
+      });
+      root.replaceWith(next);
+      navigation();
+      const target = focus && focusedCell && next.querySelector("#" + CSS.escape(focus) + ' [data-cell="' + focusedCell + '"]:not(:disabled)');
+      (target || next.querySelector(".cell:not(:disabled)"))?.focus({preventScroll:true});
+      if (next.dataset.solved === "true") fireworks.play();
+    } catch (error) {
+      if (error.name !== "AbortError" && document.getElementById("puzzle-form") === root) {
+        let notice = root.querySelector("[data-puzzle-error]");
+        if (!notice) { notice = document.createElement("p"); notice.dataset.puzzleError = ""; notice.className = "notice error"; notice.setAttribute("role","alert"); root.prepend(notice); }
+        notice.textContent = t("Connection interrupted. Reopen your link or reload.");
+      }
+    } finally { if (controller === requestController) busy = false; }
+  }
   function hasUnsavedPosition() {
     const setup = document.getElementById("setup");
     if (setup?.elements.editor.value === "true")
