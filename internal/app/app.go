@@ -46,7 +46,7 @@ type Page struct {
 	Setup                                                                     store.Setup
 	Match                                                                     *store.Snapshot
 	Matches                                                                   []store.Match
-	Archive, Editor, CanPlay, CanUndo, BotEnabled                             bool
+	RestoreSize, Archive, Editor, CanPlay, CanUndo, BotEnabled                bool
 	Position                                                                  game.Position
 	Puzzles                                                                   []puzzle.Puzzle
 	Puzzle                                                                    *puzzle.Puzzle
@@ -79,20 +79,33 @@ func (p Page) Level(n int) string {
 	}
 	return p.T([]string{"Easiest", "Easy", "Medium", "Hard", "Hardest"}[n-1])
 }
-func (p Page) Status(m store.Match) string {
+
+// PlayerText keeps the localized sentence intact when the browser changes pieces.
+type PlayerText struct {
+	Color, Message, Text string
+}
+
+func (p Page) PlayerText(source, color string) PlayerText {
+	if source == "" {
+		return PlayerText{Color: color, Text: p.Color(color)}
+	}
+	return PlayerText{Color: color, Message: p.T(source), Text: p.T(source, p.Color(color))}
+}
+
+func (p Page) Status(m store.Match) PlayerText {
 	if m.Result == "draw" {
-		return p.T("Draw")
+		return PlayerText{Text: p.T("Draw")}
 	}
 	if m.Result != "" {
-		return p.T("%s wins", p.Color(m.Result))
+		return p.PlayerText("%s wins", m.Result)
 	}
 	if m.UndoStatus == "pending" {
-		return p.T("Waiting for undo approval")
+		return PlayerText{Text: p.T("Waiting for undo approval")}
 	}
 	if m.Status == "pending" {
-		return p.T("Waiting for guest")
+		return PlayerText{Text: p.T("Waiting for guest")}
 	}
-	return p.T("%s to move", p.Color(m.Position.Turn))
+	return p.PlayerText("%s to move", m.Position.Turn)
 }
 func (p Page) Opponent(m store.Match) string {
 	if m.Opponent == "bot" {
@@ -305,6 +318,7 @@ func (s *Server) setup(w http.ResponseWriter, r *http.Request) {
 	p := s.page(r, "New game")
 	p.Active = "new"
 	p.Editor = r.URL.Path == "/create"
+	p.RestoreSize = !r.URL.Query().Has("size")
 	n, _ := strconv.Atoi(r.URL.Query().Get("size"))
 	if !game.ValidSize(n) {
 		n = 15

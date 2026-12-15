@@ -4,6 +4,83 @@
       document.getElementById("browser-messages").dataset.messages,
     ),
     t = (k) => messages[k] || k;
+  const preferenceKey = "gomoku:" + (document.body.dataset.user || "guest");
+  let preferences = {};
+  try { preferences = JSON.parse(localStorage.getItem(preferenceKey) || "{}") || {}; }
+  catch { /* Storage can be unavailable or contain invalid data. */ }
+  preferences = {
+    style: preferences.style === "ox" ? "ox" : "stones",
+    size: [9, 13, 15, 19].includes(preferences.size) ? preferences.size : 15,
+  };
+  const previewPositions = new WeakMap();
+  function playerLabel(color) {
+    if (color !== "b" && color !== "w") return t("Empty");
+    return preferences.style === "ox"
+      ? t(color === "b" ? "X" : "O")
+      : t(color === "b" ? "Black" : "White");
+  }
+  function labelCell(cell) {
+    const board = cell.closest(".board"),
+      size = Math.sqrt(board.children.length),
+      i = Number(cell.dataset.cell),
+      coord = String.fromCharCode(65 + (i % size)) + (size - Math.floor(i / size));
+    cell.title = coord + " · " + playerLabel(cell.dataset.stone);
+    cell.setAttribute("aria-label", cell.title);
+  }
+  function updatePlayerLabels() {
+    document.querySelectorAll("[data-player-color]").forEach((label) => {
+      const player = playerLabel(label.dataset.playerColor);
+      label.textContent = label.dataset.playerMessage
+        ? label.dataset.playerMessage.replace("%s", () => player)
+        : player;
+    });
+    document.querySelectorAll("button[data-cell]").forEach(labelCell);
+  }
+  function applyStyle() {
+    document.documentElement.dataset.pieceStyle = preferences.style;
+    document.querySelectorAll("[data-board-style]").forEach((select) => {
+      select.value = preferences.style;
+    });
+    updatePlayerLabels();
+    updatePuzzlePreviews();
+  }
+  // Overview thumbnails can trim empty margins without changing the playable board.
+  function updatePuzzlePreviews() {
+    document.querySelectorAll(".puzzle-card .preview").forEach((board) => {
+      if (!previewPositions.has(board)) {
+        const cells = [...board.children];
+        previewPositions.set(board, { cells, size: Math.sqrt(cells.length) });
+      }
+      const { cells, size } = previewPositions.get(board);
+      let visible = cells, count = size;
+      if (preferences.style === "ox") {
+        const occupied = cells.flatMap((cell, i) => cell.dataset.stone === "." ? [] : [i]);
+        if (occupied.length) {
+          const xs = occupied.map((i) => i % size), ys = occupied.map((i) => Math.floor(i / size)),
+            left = Math.min(...xs), right = Math.max(...xs),
+            top = Math.min(...ys), bottom = Math.max(...ys),
+            needed = Math.max(right - left + 3, bottom - top + 3);
+          count = [9, 13, 15, 19].find((n) => n >= needed && n <= size) || size;
+          const x = Math.max(0, Math.min(size - count, Math.floor((left + right + 1 - count) / 2))),
+            y = Math.max(0, Math.min(size - count, Math.floor((top + bottom + 1 - count) / 2)));
+          visible = cells.filter((_, i) => i % size >= x && i % size < x + count && Math.floor(i / size) >= y && Math.floor(i / size) < y + count);
+        }
+      }
+      board.classList.remove("size-9", "size-13", "size-15", "size-19");
+      board.classList.add("size-" + count);
+      board.replaceChildren(...visible);
+    });
+  }
+  function savePreferences() {
+    try { localStorage.setItem(preferenceKey, JSON.stringify(preferences)); }
+    catch {
+      const notice = document.querySelector("[data-preference-error]");
+      if (notice) {
+        notice.textContent = t("Preferences could not be saved in this browser.");
+        notice.hidden = false;
+      }
+    }
+  }
   let timer,
     controller,
     busy = false,
@@ -57,8 +134,17 @@
     draft = false;
     failures = 0;
     stopped = false;
+    applyStyle();
     const setup = document.getElementById("setup");
     if (setup) {
+      if (setup.dataset.restoreSize === "true") {
+        if (Number(setup.elements.size.value) !== preferences.size) {
+          setup.elements.size.value = preferences.size;
+          resize(setup, preferences.size);
+          draft = false;
+        }
+        setup.dataset.restoreSize = "false";
+      }
       const toggle = () => {
         const bot = setup.elements.opponent.value === "bot";
         setup
@@ -82,7 +168,8 @@
       showDifficulty();
       toggle();
       setup.elements.opponent.addEventListener("change", toggle);
-      setup.addEventListener("input", () => {
+      setup.addEventListener("input", (e) => {
+        if (e.target.matches("[data-board-style]")) return;
         draft = true;
       });
       setup.addEventListener("submit", () => {
@@ -123,15 +210,7 @@
         pending !== null ||
         state.dataset.canPlay !== "true" ||
         stone !== ".";
-      const size = Number(state.dataset.size),
-        coord =
-          String.fromCharCode(65 + (i % size)) + (size - Math.floor(i / size)),
-        label =
-          coord +
-          " · " +
-          t(stone === "b" ? "Black" : stone === "w" ? "White" : "Empty");
-      el.title = label;
-      el.setAttribute("aria-label", label);
+      labelCell(el);
     });
     const menu = document.getElementById("game-menu");
     if (menu) {
@@ -184,6 +263,7 @@
       state.dataset.result === state.dataset.color &&
       state.dataset.role !== "viewer";
     current.replaceWith(state);
+    updatePlayerLabels();
     updateBoard();
     if (state.dataset.result === "") fireworks.stop();
     if (won) fireworks.play();
@@ -324,16 +404,23 @@
     draft = true;
   }
   document.addEventListener("change", (e) => {
+    if (e.target.matches("[data-board-style]")) {
+      preferences.style = e.target.value === "ox" ? "ox" : "stones";
+      applyStyle();
+      savePreferences();
+    }
     if (e.target.matches("[data-size]")) {
       const form = e.target.form;
       if (
-        draft &&
+        /[bw]/.test(form.elements.cells.value) &&
         !confirm(t("Changing the size clears the position. Continue?"))
       ) {
         e.target.value = Math.sqrt(form.elements.cells.value.length);
         return;
       }
       resize(form, Number(e.target.value));
+      preferences.size = Number(e.target.value);
+      savePreferences();
     }
   });
   document.addEventListener("click", (e) => {
@@ -366,12 +453,7 @@
       form.elements.cells.value =
         cells.slice(0, i) + paint + cells.slice(i + 1);
       cell.dataset.stone = paint;
-      const coord = cell.title.split(" · ")[0];
-      cell.title =
-        coord +
-        " · " +
-        t(paint === "b" ? "Black" : paint === "w" ? "White" : "Empty");
-      cell.setAttribute("aria-label", cell.title);
+      labelCell(cell);
       draft = true;
       return;
     }
@@ -460,6 +542,7 @@
         board.replaceWith(previous);
       });
       root.replaceWith(next);
+      applyStyle();
       navigation();
       const target = focus && focusedCell && next.querySelector("#" + CSS.escape(focus) + ' [data-cell="' + focusedCell + '"]:not(:disabled)');
       (target || next.querySelector(".cell:not(:disabled)"))?.focus({preventScroll:true});

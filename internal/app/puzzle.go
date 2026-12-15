@@ -24,6 +24,9 @@ func (b PuzzleBranch) LastCell() int {
 	return b.Path[len(b.Path)-1]
 }
 func (b PuzzleBranch) Color(c string) string { return (Page{Language: b.Language}).Color(c) }
+func (b PuzzleBranch) PlayerText(source, color string) PlayerText {
+	return (Page{Language: b.Language}).PlayerText(source, color)
+}
 func (b PuzzleBranch) Label() string {
 	if len(b.Path) == 0 {
 		return b.T("Starting position")

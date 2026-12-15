@@ -141,6 +141,18 @@ a puzzle also plays the effect. Losses, draws, spectators and reopened games do
 not trigger it. Reduced-motion preferences suppress the animation; it never
 blocks controls and stops on navigation or undo.
 
+The Board style selector switches between traditional stones at intersections
+and O/X pieces centered in boxes (Black is X; White is O). It also applies to
+previews and turn indicators. Style and the selected new-game board size are
+saved in local browser storage, scoped by verified user UUID on the protected
+host; public guests/viewers share a browser-local preference on the public host.
+Preferences do not synchronize across browsers or hosts. Explicit size links and
+retained validation drafts take precedence over the saved default. Changing the
+style never changes a match's rules or position. O/X puzzle overview thumbnails
+use larger marks, quieter grid lines and a square crop of empty outer rows/columns
+(minimum 9 × 9), retaining every piece and its relative position. Playable boards
+always retain their full size.
+
 ## Puzzles
 
 Edition `forcing-v1` contains 30 original midgame positions on 15×15 boards:

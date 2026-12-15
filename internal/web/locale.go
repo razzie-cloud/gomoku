@@ -99,6 +99,8 @@ func (l Language) Count(count int, singular, plural string) string {
 
 func (l Language) BrowserMessages() map[string]string {
 	return map[string]string{
+		"X": l.T("X"), "O": l.T("O"),
+		"Preferences could not be saved in this browser.": l.T("Preferences could not be saved in this browser."),
 		"Resume": l.T("Resume"), "Archive game": l.T("Archive game"),
 		"Leave before the request result is known?": l.T("Leave before the request result is known?"),
 		"Black": l.T("Black"),

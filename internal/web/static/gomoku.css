@@ -463,7 +463,17 @@ body:has(#setup) > footer {
   .setup-position {
     display: block;
   }
-  .setup-position #editor-board,
+  .setup-text-action {
+  width: auto;
+  flex-shrink: 0;
+  margin: 0;
+  padding: 0.3rem 0.2rem;
+  border: 0;
+  background: transparent;
+  color: var(--pico-primary);
+  box-shadow: none;
+}
+.setup-position #editor-board,
   #setup-board {
     container-type: normal;
     min-height: 0;
@@ -477,6 +487,7 @@ body:has(#setup) > footer {
 :root {
   --gold: #e4ad30;
   --board-background: #fff;
+  --board-piece: #26364b;
   --board-line: #becad7;
   --board-frame: #627991;
   --board-hover: #dcebf9;
@@ -484,6 +495,7 @@ body:has(#setup) > footer {
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --board-background: #182737;
+    --board-piece: #dbe5ef;
     --board-line: #43576d;
     --board-frame: #8398af;
     --board-hover: #254563;
@@ -985,4 +997,87 @@ select {
 }
 .puzzle-summary {
   font-weight: 600;
+}
+
+.board-preferences {
+  display: grid;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--pico-muted-border-color);
+}
+#setup .board-preferences {
+  margin: 0 0 0.65rem;
+  padding: 0;
+  border: 0;
+}
+.board-preferences label {
+  margin: 0;
+}
+.board-preferences select,
+#setup .board-preferences select {
+  margin-bottom: 0;
+}
+.board-preferences small {
+  color: var(--pico-muted-color);
+}
+/* The same N × N positions become boxes with pieces at their centers. */
+[data-piece-style="ox"] .board {
+  background-image: none;
+}
+[data-piece-style="ox"] .board .cell {
+  border-right: 1px solid var(--board-line);
+  border-bottom: 1px solid var(--board-line);
+}
+[data-piece-style="ox"] .size-9 .cell:nth-child(-n + 9) { border-top: 1px solid var(--board-line); }
+[data-piece-style="ox"] .size-9 .cell:nth-child(9n + 1),
+[data-piece-style="ox"] .size-13 .cell:nth-child(13n + 1),
+[data-piece-style="ox"] .size-15 .cell:nth-child(15n + 1),
+[data-piece-style="ox"] .size-19 .cell:nth-child(19n + 1) { border-left: 1px solid var(--board-line); }
+[data-piece-style="ox"] .size-13 .cell:nth-child(-n + 13),
+[data-piece-style="ox"] .size-15 .cell:nth-child(-n + 15),
+[data-piece-style="ox"] .size-19 .cell:nth-child(-n + 19) { border-top: 1px solid var(--board-line); }
+[data-piece-style="ox"] .cell .stone {
+  width: 60%;
+  height: 60%;
+}
+[data-piece-style="ox"] .cell[data-stone="b"] .stone,
+[data-piece-style="ox"] .cell[data-stone="w"] .stone,
+[data-piece-style="ox"] .turn-stone {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--board-piece);
+  mask: url("/static/piece-x.svg") center / contain no-repeat;
+}
+[data-piece-style="ox"] .cell[data-stone="w"] .stone,
+[data-piece-style="ox"] .turn-stone[data-stone="w"] {
+  mask-image: url("/static/piece-o.svg");
+}
+[data-piece-style="ox"] .cell.last .stone {
+  outline: 0;
+}
+[data-piece-style="ox"] .cell.last {
+  outline: 2px solid var(--gold);
+  outline-offset: -2px;
+}
+
+/* Thumbnail symbols need more of each cell and a quieter grid. */
+[data-piece-style="ox"] .puzzle-card .preview {
+  --board-line: #dce3eb;
+  padding: 0.3rem;
+  /* Equal integer tracks keep every repeated mask on the same pixel phase. */
+  grid-template-columns: repeat(var(--n), round(down, calc(100% / var(--n)), 1px));
+  grid-template-rows: repeat(var(--n), round(down, calc(100% / var(--n)), 1px));
+  place-content: center;
+}
+[data-piece-style="ox"] .puzzle-card .stone {
+  width: 90%;
+  height: auto;
+  aspect-ratio: 1;
+}
+@media (prefers-color-scheme: dark) {
+  [data-piece-style="ox"] .puzzle-card .preview {
+    --board-line: #2f4052;
+  }
 }

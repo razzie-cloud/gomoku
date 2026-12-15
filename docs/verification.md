@@ -307,3 +307,92 @@ No templates, interface strings or persistence behavior changed.
   image and stopped during consumer rollout with `gomoku (0/2 ready)` after
   exhausting convergence. The operator environment sets `DEPLOY_TIMEOUT=900`;
   preparation and sequential remote inspections add to that 15-minute wait.
+
+## Board style and size preferences (2026-12-15)
+
+Added the Stones / O / X selector, box-centered SVG pieces, matching preview and
+turn symbols, and browser-local style/size preferences scoped to the signed-in
+UUID (public-host visitors use a separate guest preference). Explicit size URLs
+and retained error drafts override the saved size; canceled resize keeps both the
+position and preference. No rules or storage schema changes.
+
+Passed build, vet, full tests, race tests, parent `make test-localization`, and
+`go run ./cmd/puzzleprep` (35 definitions and their branching alternatives).
+`TestBrowserBoardPreferences` runs production templates/assets with production CSP
+without PostgreSQL: saved choices/reloads, user isolation, retained drafts,
+HTMX navigation with mounted header, every supported board size, keyboard use,
+canceled resize, and unavailable storage. Chromium checked English/Hungarian,
+light/dark and 390/768/1440 layouts; icon centers, selector heights, overflow,
+contrast and CSP passed. All twelve `board-ox-*` screenshots were visually
+inspected. Database/real-Rapfi acceptance remained skipped because those optional
+fixtures were not configured. Nothing was published or deployed.
+
+
+### Selector placement and puzzle thumbnail follow-up
+
+Placed the selector in the creator, match and puzzle sidebars. Sessions, Archive and the puzzle overview omit it. The match
+selector remains outside the polling fragment; puzzle responses reapply the
+saved choice after replacing their fragment. Creator selectors share the final
+button's edges and the other selectors' height.
+
+O/X puzzle thumbnails use 90% cell-sized symbols, less prominent grid lines and
+trim empty outer rows/columns to a supported square size, at least 9 × 9.
+Browser regression checks compare all 30 published puzzle positions with their
+thumbnails, including every piece's relative coordinates. Playable boards and
+stone previews remain full size.
+
+Build, vet, full tests, race tests and parent localization checks passed.
+Expanded Chromium acceptance covered creator, match, puzzle and overview pages
+in English/Hungarian, both themes, and 390/768/1440 layouts (48 screenshots),
+including selector ordering, shared edges/heights, no overview selector, retained
+style after puzzle responses, overflow and CSP. Screenshots were visually
+reviewed. Database and real-engine fixtures remain unconfigured.
+
+
+### Consistent thumbnail circles
+
+The uneven tiny rings reproduced as a screenshot regression: adjacent O icons
+had different raster pixels despite matching CSS widths, and their percentage
+width/height boxes were slightly rectangular (7.8125 × 7.921875 CSS pixels in one
+390px case). Fractional grid spacing also put each mask at a different pixel
+phase. O/X puzzle previews now use centered whole-pixel grid tracks and square
+icon boxes. No game rules, positions, translations or preference behavior changed.
+
+The regression compares actual screenshot pixels for repeated O icons in puzzle
+2, as well as square/equal icon bounds. It failed before the fix and passed for
+English/Hungarian, light/dark, and 390/768/1440 layouts after the fix. Updated
+screenshots were visually reviewed. Build, vet, full tests, race tests and parent
+localization checks passed; database/real-engine fixtures remain unconfigured.
+
+### Custom setup side-to-move labels
+
+The custom creator's Side to move options now show X/O in O/X board style and
+localized Black/White in Stones style. Labels update on initial preference
+restoration and style changes; selected values and submitted `b`/`w` identifiers
+stay unchanged. Browser acceptance verifies both directions in English/Hungarian,
+both themes and mobile/tablet/desktop layouts, with refreshed screenshots reviewed
+for alignment. Build, vet, full tests, race tests and parent localization checks
+passed. Database/real-engine fixtures remain unconfigured.
+
+
+## Player labels follow board style — 15 December 2026
+
+Sessions and Archive now show X/O in turn, winner and personal-side messages when
+that style is saved. The same presentation covers match and puzzle turns, match
+side labels, move history, creator choices, cell tooltips and accessible names.
+Polling, puzzle responses and HTMX navigation reapply it. Stones retain localized
+Black/White names. Setup uses neutral piece/side wording in English and Hungarian;
+the redundant Black/White conversion legend was removed. Names and submitted
+`b`/`w` values remain unchanged.
+
+Build, vet, ordinary tests, race tests, parent `make test-localization` and offline
+preparation of all 35 puzzles passed. Expanded `TestBrowserBoardPreferences` uses
+production templates/assets and CSP without PostgreSQL. It checks both styles,
+English/Hungarian, light/dark and 390/768/1440 layouts, including Sessions/Archive
+states, style switching, cell labels, move history, polled turns/winners,
+guest/viewer labels and preserved names. Geometry and representative screenshots
+were checked for control edges/heights, status icon/text alignment and overflow.
+Screenshot artifacts are in `/tmp/gomoku-player-labels-screenshots`. Chromium ran
+with extensions disabled after an injected Brave extension caused unrelated
+script errors. Database and real-engine fixtures were not configured. Nothing
+was pushed, published or deployed.
