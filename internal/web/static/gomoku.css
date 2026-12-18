@@ -555,6 +555,8 @@ h2 {
   box-shadow: none;
   opacity: 1;
 }
+/* Pico overlaps grouped buttons by one border. Board cells occupy separate grid tracks. */
+.board[role="group"] button.cell { margin-left: 0; }
 .cell:disabled {
   opacity: 1;
   cursor: default;

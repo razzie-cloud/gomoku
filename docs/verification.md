@@ -410,3 +410,12 @@ Screenshot artifacts are in `/tmp/gomoku-player-labels-screenshots`. Chromium ra
 with extensions disabled after an injected Brave extension caused unrelated
 script errors. Database and real-engine fixtures were not configured. Nothing
 was pushed, published or deployed.
+
+## Board cell spacing
+
+The browser regression reproduced a gap at the first cell boundary in Stones
+mode. PicoCSS applied a negative margin to subsequent buttons in a group.
+After overriding that margin on the board, the browser verified equal widths
+and contiguous horizontal boundaries for both styles. Reviewed the refreshed
+X/O creator screenshots in English and Hungarian at 390, 768 and 1440 pixels
+in both themes. Puzzle preparation verified 35 current and legacy puzzles.
