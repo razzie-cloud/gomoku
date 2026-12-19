@@ -18,6 +18,15 @@ func TestRules(t *testing.T) {
 				b[(y+k*d[1])*n+x+k*d[0]] = 'b'
 			}
 			p.Cells = string(b)
+			line := p.WinningLine()
+			if len(line) != 5 {
+				t.Fatalf("expected five highlighted cells, got %v", line)
+			}
+			for k, cell := range line {
+				if p.Cells[cell] != 'b' || cell != line[0]+k*(d[0]+n*d[1]) {
+					t.Fatalf("wrong winning line %v for size %d direction %v", line, n, d)
+				}
+			}
 			if p.Winner() != "b" {
 				t.Fatal("missed line", n, d)
 			}

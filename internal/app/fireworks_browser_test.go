@@ -115,6 +115,11 @@ func TestBrowserWinFireworks(t *testing.T) {
 				}
 			}
 			b.Run(`await wait(()=>el('#game-state').dataset.status==='completed',10000);assert(el('.board')===board,'win replaced board');`)
+			if tc.remote || tc.draw {
+				b.Run(`assert(!document.querySelector('.winning'),'resignation or draw marked a line');`)
+			} else {
+				b.Run(`assert([...document.querySelectorAll('.cell.winning')].map(c=>c.dataset.cell).join(',')==='0,1,2,3,4','winning five missing');`)
+			}
 			if tc.lose || tc.viewer || tc.reduced || tc.draw {
 				b.Run(`assert(!document.querySelector('.fireworks'),'loss, draw, viewer or reduced motion animated');`)
 			} else {
@@ -122,7 +127,7 @@ func TestBrowserWinFireworks(t *testing.T) {
 			}
 			b.Run(`assert(cspErrors.length===0,'fireworks violated CSP');`)
 			if tc.name == "black bot win" {
-				b.Run(`el('[popovertarget="game-menu"]').click();await frame();el('[data-undo]').click();await wait(()=>el('#game-state').dataset.result==='');assert(!document.querySelector('.fireworks'),'undo kept fireworks');el('[data-cell="4"]').click();await wait(()=>el('#game-state').dataset.status==='completed');assert(bursts===2,'second win after undo did not celebrate');await wait(()=>!document.querySelector('.fireworks'));assert(bursts===2,'unchanged poll replayed fireworks');`)
+				b.Run(`el('[popovertarget="game-menu"]').click();await frame();el('[data-undo]').click();await wait(()=>el('#game-state').dataset.result==='');assert(!document.querySelector('.winning'),'undo kept winning line');assert(!document.querySelector('.fireworks'),'undo kept fireworks');el('[data-cell="4"]').click();await wait(()=>el('#game-state').dataset.status==='completed');assert(bursts===2,'second win after undo did not celebrate');await wait(()=>!document.querySelector('.fireworks'));assert(bursts===2,'unchanged poll replayed fireworks');`)
 			}
 			b.Navigate(url)
 			b.Run(`assert(!document.querySelector('.fireworks'),'reopened game celebrated');`)
@@ -135,7 +140,9 @@ func TestBrowserWinFireworks(t *testing.T) {
 						b.Call("Emulation.setEmulatedMedia", map[string]any{"features": []map[string]string{{"name": "prefers-color-scheme", "value": theme}}})
 						for _, width := range []int{390, 768, 1440} {
 							b.Viewport(width, 1000)
-							b.Run(`await frame();const trigger=el('[popovertarget="game-menu"]');trigger.focus();const before=el('.board').getBoundingClientRect();fireworks.play();await frame();const canvas=el('.fireworks'),box=canvas.getBoundingClientRect(),board=el('.board').getBoundingClientRect();assert(box.width===document.documentElement.clientWidth&&box.height===innerHeight,'canvas size differs from viewport');assert(document.documentElement.scrollWidth<=innerWidth,'fireworks overflow');assert(document.activeElement===trigger,'fireworks stole focus');assert(board.left===before.left&&board.top===before.top&&board.width===before.width,'fireworks changed layout');assert(Math.abs(board.width-board.height)<2,'board aspect');assert(Math.abs(trigger.getBoundingClientRect().right-el('#match').getBoundingClientRect().right)<2,'menu right edge');`)
+							b.Run(`el('[data-style-choice="' + (innerWidth===768?'ox':'stones') + '"]').click();
+assert(document.querySelectorAll('.winning').length===5,'winning line lost after reload or style change');
+await frame();const trigger=el('[popovertarget="game-menu"]');trigger.focus();const before=el('.board').getBoundingClientRect();fireworks.play();await frame();const canvas=el('.fireworks'),box=canvas.getBoundingClientRect(),board=el('.board').getBoundingClientRect();assert(box.width===document.documentElement.clientWidth&&box.height===innerHeight,'canvas size differs from viewport');assert(document.documentElement.scrollWidth<=innerWidth,'fireworks overflow');assert(document.activeElement===trigger,'fireworks stole focus');assert(board.left===before.left&&board.top===before.top&&board.width===before.width,'fireworks changed layout');assert(Math.abs(board.width-board.height)<2,'board aspect');assert(Math.abs(trigger.getBoundingClientRect().right-el('#match').getBoundingClientRect().right)<2,'menu right edge');`)
 							b.Run(`await new Promise(resolve=>setTimeout(resolve,700));`)
 							fireworksScreenshot(t, b, fmt.Sprintf("fireworks-%s-%s-%d", language, theme, width))
 						}

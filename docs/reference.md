@@ -144,8 +144,10 @@ blocks controls and stops on navigation or undo.
 New game opens the editable creator with an empty board; `/create` remains an alias
 for existing links. There is no separate normal-game creator. The page heading is New game.
 The new-game creator places Board size and Board style directly under Match details.
-The Board style selector sits below the other settings in match and puzzle
-sidebars; overview pages omit it. It switches between traditional stones at intersections
+Match and puzzle headers have pictogram buttons for board style.
+Puzzle headers show both player symbols and highlight the side to move.
+The green Done badge replaces the turn indicator after all lines are won.
+Overview pages omit the selector. It switches between traditional stones at intersections
 and O/X pieces centered in boxes (Black is X; White is O). It also applies to
 previews and turn indicators. Style and the selected new-game board size are
 saved in local browser storage, scoped by verified user UUID on the protected
@@ -186,7 +188,7 @@ every possible prepared winning path in the current collection. The check sums
 all representative child branches recursively, rather than counting only the
 largest individual split. It never hides winning moves to meet the limit. The
 original versions remain accessible by their original links and retain their
-completion rows. Their Next unfinished links follow the current collection.
+completion rows. Their Next unsolved links follow the current collection.
 New versions have independent completion; previous completions are not copied.
 
 Published proofs retain their original forcing chain. A separate compressed
@@ -197,6 +199,9 @@ replies are rejected. The independent verifier uses the game rules rather than
 the preparation search's incremental window counts.
 
 As in Chess, play expands distinct defensive continuations into separate boards.
+When a fork appears, buttons above the visible board identify each defense by
+coordinate and show completion progress. Winning a line switches to an
+unfinished one. Completed lines remain available for review.
 Every displayed line must reach an actual win before completion is persisted;
 finished boards remain locked. Defenses with an identical complete prepared
 continuation share one representative board, chosen near the attacking move.
@@ -206,6 +211,11 @@ split. The browser submits branch IDs and attacking decisions only. The server
 reconstructs positions, branches, remaining moves and completion from those
 decisions; client boards or completion flags are never accepted. Ordinary moves
 retain mounted boards and the shared header.
+
+In matches and puzzles, a win highlights the five cells identified by the
+rules engine in green. Longer or intersecting runs show the first winning
+five in board scan order. The gold marker still identifies the last move.
+Draws and resignations have no winning line.
 
 Run `go run ./cmd/puzzleprep` to check all 35 published forcing definitions,
 reproduce the branching bundle, and enforce the three-board limit on the current

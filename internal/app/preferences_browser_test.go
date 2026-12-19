@@ -185,15 +185,19 @@ func TestBrowserBoardPreferences(t *testing.T) {
 						b.Navigate("https://gomoku.example" + path + "?lang=" + language)
 					} else {
 						assertBoardPlayerText(t, b, web.SelectLanguage(language), true)
-						b.Run(`el('[data-board-style]').value='stones';el('[data-board-style]').dispatchEvent(new Event('change',{bubbles:true}));`)
+						b.Run(`assert(el('[data-style-choice=ox]').getAttribute('aria-pressed')==='true','saved style');
+assert(el('.style-choices').getBoundingClientRect().bottom<=el('.board').getBoundingClientRect().top,'style below board');
+el('[data-style-choice=stones]').click();`)
 						assertBoardPlayerText(t, b, web.SelectLanguage(language), false)
 						screenshot(t, b, fmt.Sprintf("player-labels-stones-%s-%s-%s-%d", page, language, theme, width))
-						b.Run(`el('[data-board-style]').value='ox';el('[data-board-style]').dispatchEvent(new Event('change',{bubbles:true}));`)
-						b.Run(`const preference=el('.board-preferences'),side=preference.closest('aside'),previous=preference.previousElementSibling;assert(side,'selector outside sidebar');assert(preference.getBoundingClientRect().top>=previous.getBoundingClientRect().bottom,'selector above other items');assert(el('[data-board-style]').value==='ox','saved style');assert(document.querySelectorAll('[data-board-style]').length===1,'duplicate selector');assert(document.documentElement.scrollWidth<=innerWidth,'page overflow');`)
 						if page == "puzzle" {
-							b.Run(`el('[data-board-style]').value='stones';el('[data-board-style]').dispatchEvent(new Event('change',{bubbles:true}));const previous=el('#puzzle-form');el('.cell:not(:disabled)').click();await wait(()=>el('#puzzle-form')!==previous);assert(el('[data-board-style]').value==='stones','style reset after puzzle response');el('[data-board-style]').value='ox';el('[data-board-style]').dispatchEvent(new Event('change',{bubbles:true}));`)
-							assertBoardPlayerText(t, b, web.SelectLanguage(language), true)
+							b.Run(`const previous=el('#puzzle-form');el('.cell:not(:disabled)').click();await wait(()=>el('#puzzle-form')!==previous);
+ assert(el('[data-style-choice=stones]').getAttribute('aria-pressed')==='true','style reset after puzzle response');
+`)
 						}
+						b.Run(`el('[data-style-choice=ox]').click();`)
+						assertBoardPlayerText(t, b, web.SelectLanguage(language), true)
+						b.Run(`assert(document.documentElement.scrollWidth<=innerWidth,'page overflow');`)
 					}
 					screenshot(t, b, fmt.Sprintf("board-ox-%s-%s-%s-%d", page, language, theme, width))
 				}
@@ -315,5 +319,15 @@ func assertListPlayerText(t *testing.T, b *browser.Browser, language web.Languag
 func assertBoardPlayerText(t *testing.T, b *browser.Browser, language web.Language, symbols bool) {
 	t.Helper()
 	black, white := playerNames(language, symbols)
-	b.Run(`assert(el('.turn').textContent===` + browser.Quote(language.T("%s to move", black)) + `,'board turn label');for(const [color,name] of [['b',` + browser.Quote(black) + `],['w',` + browser.Quote(white) + `]]){const cell=el('button[data-stone="'+color+'"]');assert(cell.title.endsWith(' · '+name)&&cell.getAttribute('aria-label')===cell.title,'board cell label');}if(document.querySelector('#game-state')){assert(el('#game-state .hint').textContent===` + browser.Quote(language.T("You play %s", black)) + `,'match side');assert([...document.querySelectorAll('.history [data-player-color]')].map(e=>e.textContent).join(',')===` + browser.Quote(black+","+white) + `,'move history');assert(el('.match-heading h1').textContent==='Alice · Black & White','match name changed');}for(const status of document.querySelectorAll('.turn:has(.turn-stone)')){const icon=status.querySelector('.turn-stone').getBoundingClientRect(),text=status.querySelector('[data-player-color]').getBoundingClientRect();assert(Math.abs(icon.y+icon.height/2-text.y-text.height/2)<2,'board status alignment');}`)
+	b.Run(`assert(el('.turn, .puzzle-turn [data-player-color]').textContent===` + browser.Quote(language.T("%s to move", black)) + `,'board turn label');
+if(document.querySelector('#puzzle-form')){
+ const active=el('.puzzle-turn [data-active=true] .turn-stone');
+ assert(active.dataset.stone==='b' && document.querySelectorAll('.puzzle-turn .turn-stone').length===2,'wrong puzzle side');
+ const icons=el('.style-choices').getBoundingClientRect(),restart=el('.flip').getBoundingClientRect();
+ assert(Math.abs(icons.top-restart.top)<1 && Math.abs(icons.bottom-restart.bottom)<1,'style and restart alignment');
+ const center=e=>{const box=e.getBoundingClientRect();return box.top+box.height/2};
+ assert(Math.abs(center(active)-center(el('.puzzle-turn > span'))) < 1,'turn alignment');
+ if(innerWidth>=768)assert(Math.abs(center(active)-center(el('.flip')))<1 && Math.abs(center(active)-center(el('h2')))<1,'puzzle row alignment');
+}
+for(const [color,name] of [['b',` + browser.Quote(black) + `],['w',` + browser.Quote(white) + `]]){const cell=el('button[data-stone="'+color+'"]');assert(cell.title.endsWith(' · '+name)&&cell.getAttribute('aria-label')===cell.title,'board cell label');}if(document.querySelector('#game-state')){assert(el('#game-state .hint').textContent===` + browser.Quote(language.T("You play %s", black)) + `,'match side');assert([...document.querySelectorAll('.history [data-player-color]')].map(e=>e.textContent).join(',')===` + browser.Quote(black+","+white) + `,'move history');assert(el('.match-heading h1').textContent==='Alice · Black & White','match name changed');}for(const status of document.querySelectorAll('.turn:has(.turn-stone)')){const icon=status.querySelector('.turn-stone').getBoundingClientRect(),text=status.querySelector('[data-player-color]').getBoundingClientRect();assert(Math.abs(icon.y+icon.height/2-text.y-text.height/2)<2,'board status alignment');}`)
 }

@@ -804,6 +804,7 @@ footer {
 }
 .match-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
@@ -812,7 +813,9 @@ footer {
 .match-heading h1 {
   margin: 0;
 }
-.match-heading > button {
+.match-heading .challenge-tools > button {
+  height: 2.625rem;
+  padding: .35rem .65rem;
   width: auto;
   flex-shrink: 0;
   margin: 0;
@@ -942,45 +945,25 @@ select {
   border-block: 1px solid var(--pico-muted-border-color);
 }
 
-.puzzle-panel {
-  padding-top: 0;
-  border-bottom: 0;
-}
-
-.puzzle-branches {
+.style-choices[role=group] { width: auto; margin: 0; box-shadow: none; }
+.style-choices[role=group] button {
   display: grid;
-  gap: 2rem;
-}
-.puzzle-branch {
-  min-width: 0;
-  padding-bottom: 2rem;
-  border-bottom: 1px solid var(--pico-muted-border-color);
-}
-.puzzle-branch:last-child {
-  padding-bottom: 0;
-  border-bottom: 0;
-}
-.puzzle-branch > section,
-.puzzle-branch > aside {
-  min-width: 0;
-}
-.puzzle-branch form {
+  place-items: center;
+  width: 2.8rem;
+  height: 2.625rem;
   margin: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--pico-h1-color);
+  border: 1px solid var(--pico-muted-border-color);
 }
-.puzzle-panel .turn {
-  margin-top: 1rem;
+.style-choices[role=group] button[aria-pressed=true] {
+  background: var(--gomoku-nav-active-background);
+  border-color: #d59822;
+  color: var(--gomoku-nav-active-color);
 }
-.puzzle-panel .turn:first-child {
-  margin-top: 0;
-}
-.branch-label {
-  overflow-wrap: anywhere;
-  color: var(--pico-muted-color);
-}
-.puzzle-summary {
-  font-weight: 600;
-}
-
+.style-choices button:is(:hover,:focus-visible) { outline: 2px solid #dfa32c; }
+.puzzle-branch form { margin: 0; }
 .board-preferences {
   display: grid;
   gap: 0.4rem;
@@ -1063,3 +1046,120 @@ select {
     --board-line: #2f4052;
   }
 }
+
+/* One board and a compact selector for the defenses revealed so far. */
+#puzzle-form { max-width: 640px; margin-inline: auto; }
+.challenge-row, .challenge-tools, .puzzle-goal, .defenses, .branch-state {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.challenge-row { margin-bottom: .25rem; }
+.defenses { margin-bottom: .5rem; }
+.challenge-row, .challenge-tools { flex-wrap: wrap; }
+.challenge-row :is(h1,h2) { margin: 0; font-size: 1rem; }
+.challenge-tools { margin-left: auto; }
+.challenge-tools [role=button], .flip, .defenses button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+  margin: 0;
+  width: auto;
+  min-height: 2.625rem;
+  padding: .35rem .65rem;
+  font-size: .95rem;
+  border-radius: .5rem;
+}
+.challenge-tools .shuffle, .challenge-tools .flip, .defenses button {
+  background: transparent;
+  color: var(--pico-h1-color);
+  border: 1px solid var(--pico-muted-border-color);
+}
+.challenge-tools .flip { width: 2.625rem; font-size: 1.25rem; padding: 0; }
+.challenge-tools [data-next-puzzle] { background: #ffc65b; border-color: #ffc65b; color: #201704; }
+.defenses { gap: .3rem; font-size: .875rem; flex-wrap: wrap; }
+.defenses button { flex: 1 1 3.75rem; font-size: inherit; padding-inline: .25rem; background: var(--pico-card-background-color); }
+.defenses button[aria-pressed=true] { color: var(--gomoku-nav-active-color); background: #eeb23238; border-color: #d59822; }
+.challenge-tools [role=button]:is(:hover,:focus-visible), .flip:is(:hover,:focus-visible), .defenses button:is(:hover,:focus-visible) {
+  outline: 2px solid #dfa32c;
+  outline-offset: 1px;
+}
+.mark { width: .75rem; height: .75rem; border-radius: 50%; background: currentColor; opacity: .65; }
+.mark[data-complete=true] { display: grid; place-items: center; opacity: 1; background: #21c478; }
+.mark[data-complete=true]::before { content: ""; width: 4px; height: 7px; border: solid #103128; border-width: 0 2px 2px 0; transform: translateY(-1px) rotate(45deg); }
+.branch-state { justify-content: space-between; align-items: baseline; margin: .45rem 0 0; font-size: .875rem; }
+.branch-state span:first-child { overflow-wrap: anywhere; color: var(--pico-muted-color); }
+.branch-state span:last-child { flex-shrink: 0; }
+@media (max-width: 480px) {
+  .challenge-tools { gap: .35rem; }
+  .challenge-tools [role=button] { padding-inline: .45rem; font-size: .875rem; }
+  .challenge-tools .flip { font-size: 1.25rem; }
+}
+
+.puzzle-settings {
+  justify-content: space-between;
+  font-size: .875rem;
+  margin-bottom: .5rem;
+}
+.puzzle-turn, .puzzle-settings .challenge-tools {
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+  flex-wrap: nowrap;
+  margin: 0;
+}
+.puzzle-turn [data-active] {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: .375rem;
+  background: var(--pico-card-background-color);
+  color: var(--pico-muted-color);
+}
+.puzzle-turn [data-active=true] {
+  border-color: var(--gold);
+  background: var(--gomoku-nav-active-background);
+  color: var(--gomoku-nav-active-color);
+}
+.puzzle-turn .turn-stone { width: 1.2rem; height: 1.2rem; transform: none; }
+.puzzle-turn [data-active=false] .turn-stone { opacity: .65; }
+[data-piece-style="ox"] .puzzle-turn .turn-stone { background: currentColor; }
+.puzzle-settings .style-choices button {
+  width: 3rem;
+  height: 2.25rem;
+  color: var(--pico-h1-color);
+  border-color: var(--pico-muted-border-color);
+}
+.puzzle-settings .style-choices button[aria-pressed=true] {
+  color: var(--pico-h1-color);
+  background: var(--pico-muted-border-color);
+  border-color: var(--pico-muted-border-color);
+}
+.puzzle-settings .style-choices svg { width: 1.4rem; }
+.puzzle-settings .challenge-tools .flip {
+  width: 2.25rem;
+  min-height: 2.25rem;
+  margin-left: .2rem;
+  padding: 0;
+}
+@media (max-width: 440px) {
+  .puzzle-settings .style-choices button { width: 2.375rem; }
+  .puzzle-settings .challenge-tools { margin-left: auto; }
+  .puzzle-settings .puzzle-turn { margin-left: auto; }
+}
+
+/* Keep the gold last-move marker visible inside the winning line. */
+.board .cell.winning {
+  background-color: #16b67740;
+  box-shadow: inset 0 0 0 2px #12855b;
+}
+@media (prefers-color-scheme: dark) {
+  .board .cell.winning {
+    background-color: #22d99436;
+    box-shadow: inset 0 0 0 2px #50d6a1;
+  }
+}
+[data-piece-style="ox"] .cell.last.winning { outline-offset: -4px; }

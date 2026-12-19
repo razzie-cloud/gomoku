@@ -551,7 +551,7 @@ func (s *Server) puzzle(w http.ResponseWriter, r *http.Request) {
 	}
 	p.Solved = p.PuzzleState.Done()
 	for _, b := range p.PuzzleState.Boards {
-		p.PuzzleBranches = append(p.PuzzleBranches, PuzzleBranch{Language: p.Language, Board: b, Base: "/puzzles/" + item.ID, Moves: p.PuzzleState.Moves})
+		p.PuzzleBranches = append(p.PuzzleBranches, PuzzleBranch{Language: p.Language, Board: b, Defense: defense(b, p.PuzzleState.Boards), Base: "/puzzles/" + item.ID, Moves: p.PuzzleState.Moves})
 	}
 	completed, e := s.store.Completed(r.Context(), p.User.ID)
 	if e != nil {

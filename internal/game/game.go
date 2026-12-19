@@ -48,7 +48,10 @@ func (p Position) At(x, y int) byte {
 	}
 	return p.Cells[y*p.Size+x]
 }
-func (p Position) Winner() string {
+
+// WinningLine returns the first five connected cells in board scan order.
+// Use the same five for adjudication and display, including on overlines.
+func (p Position) WinningLine() []int {
 	for i, c := range []byte(p.Cells) {
 		if c == '.' {
 			continue
@@ -62,9 +65,17 @@ func (p Position) Winner() string {
 				count++
 			}
 			if count == 5 {
-				return string(c)
+				step := d[0] + p.Size*d[1]
+				return []int{i, i + step, i + 2*step, i + 3*step, i + 4*step}
 			}
 		}
+	}
+	return nil
+}
+
+func (p Position) Winner() string {
+	if line := p.WinningLine(); line != nil {
+		return string(p.Cells[line[0]])
 	}
 	if !strings.Contains(p.Cells, ".") {
 		return "draw"

@@ -25,7 +25,14 @@
       i = Number(cell.dataset.cell),
       coord = String.fromCharCode(65 + (i % size)) + (size - Math.floor(i / size));
     cell.title = coord + " · " + playerLabel(cell.dataset.stone);
+    if (cell.classList.contains("winning")) cell.title += " · " + t("Winning line");
     cell.setAttribute("aria-label", cell.title);
+  }
+  function markWinningLine(root, state) {
+    root.querySelectorAll(".cell.winning").forEach(cell => cell.classList.remove("winning"));
+    for (const index of JSON.parse(state.dataset.winning) || []) {
+      root.querySelector(`[data-cell="${index}"]`).classList.add("winning");
+    }
   }
   function updatePlayerLabels() {
     document.querySelectorAll("[data-player-color]").forEach((label) => {
@@ -41,6 +48,10 @@
     document.querySelectorAll("[data-board-style]").forEach((select) => {
       select.value = preferences.style;
     });
+    document.querySelectorAll("[data-style-choice]").forEach(button => {
+      button.setAttribute("aria-pressed", button.dataset.styleChoice === preferences.style);
+    });
+    document.querySelectorAll(".puzzle-branch").forEach(branch => markWinningLine(branch, branch));
     updatePlayerLabels();
     updatePuzzlePreviews();
   }
@@ -201,6 +212,7 @@
     if (!state || !root) return;
     const form = document.getElementById("move-form");
     form.elements.revision.value = state.dataset.revision;
+    markWinningLine(root, state);
     root.querySelectorAll(".board .cell").forEach((el, i) => {
       const stone = state.dataset.cells[i];
       el.dataset.stone = stone;
@@ -423,7 +435,25 @@
       savePreferences();
     }
   });
+  function showBranch(root, active) {
+    root.querySelectorAll(".puzzle-branch").forEach(branch => { branch.hidden = branch !== active; });
+    root.querySelectorAll(".defenses button").forEach(button => {
+      button.setAttribute("aria-pressed", button.getAttribute("aria-controls") === active.id);
+    });
+  }
   document.addEventListener("click", (e) => {
+    const style = e.target.closest("[data-style-choice]");
+    if (style) {
+      preferences.style = style.dataset.styleChoice;
+      applyStyle();
+      savePreferences();
+      return;
+    }
+    const defense = e.target.closest(".defenses button");
+    if (defense && !busy) {
+      showBranch(defense.closest("#puzzle-form"), document.getElementById(defense.getAttribute("aria-controls")));
+      return;
+    }
     const clear = e.target.closest("[data-clear]");
     if (clear) {
       const form = clear.form;
@@ -532,11 +562,19 @@
         });
         board.replaceWith(previous);
       });
+      const played = form.closest(".puzzle-branch");
+      const branches = [...next.querySelectorAll(".puzzle-branch")];
+      // A fork replaces the played board with its children at the same index.
+      const previous = [...root.querySelectorAll(".puzzle-branch")];
+      const current = branches[previous.indexOf(played)];
+      const active = current.dataset.done === "true" ? branches.find(branch => branch.dataset.done !== "true") || current : current;
+      showBranch(next, active);
       root.replaceWith(next);
       applyStyle();
       navigation();
       const target = focus && focusedCell && next.querySelector("#" + CSS.escape(focus) + ' [data-cell="' + focusedCell + '"]:not(:disabled)');
-      (target || next.querySelector(".cell:not(:disabled)"))?.focus({preventScroll:true});
+      (target || active.querySelector(".cell:not(:disabled)") || next.querySelector(".defenses [aria-pressed=true]"))?.focus({preventScroll:true});
+      if (active.id !== played.id) next.querySelector(".defenses")?.scrollIntoView({block: "nearest"});
       if (next.dataset.solved === "true") fireworks.play();
     } catch (error) {
       if (error.name !== "AbortError" && document.getElementById("puzzle-form") === root) {

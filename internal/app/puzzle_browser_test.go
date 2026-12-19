@@ -30,7 +30,18 @@ func TestBrowserPuzzleBranches(t *testing.T) {
 			for _, width := range []int{390, 768, 1440} {
 				b.Viewport(width, 1000)
 				b.Navigate(f.cfg.Origin + "/puzzles/" + puzzle.All[9].ID)
-				b.Run(`window.branchHeader=el('header');document.querySelector('[data-cell="129"]').click();await wait(()=>document.querySelectorAll('.puzzle-branch').length>1);assert(el('header')===branchHeader,'branching replaced header');assert(!document.querySelector('.fireworks'),'unfinished branches celebrated');assert(document.documentElement.scrollWidth<=innerWidth,'branch overflow');for(const branch of document.querySelectorAll('.puzzle-branch')){const board=branch.querySelector('.board').getBoundingClientRect(),side=branch.querySelector('aside').getBoundingClientRect();assert(board.left>=0&&board.right<=innerWidth,'board bounds');assert(Math.abs(board.width-board.height)<2,'nonsquare board');if(innerWidth>700){assert(Math.abs(board.top-side.top)<2,'board/sidebar top alignment');const first=branch.querySelector('aside > :first-child').getBoundingClientRect();assert(Math.abs(board.top-first.top)<2,'branch status top alignment');}}assert(window.cspErrors.length===0,JSON.stringify(cspErrors));`)
+				b.Run(`assert(!document.querySelector('.defenses'),'premature defenses');window.branchHeader=el('header');document.querySelector('[data-cell="129"]').click();await wait(()=>document.querySelectorAll('.puzzle-branch').length>1);assert(el('header')===branchHeader,'branching replaced header');assert(!document.querySelector('.fireworks'),'unfinished branches celebrated');assert(document.documentElement.scrollWidth<=innerWidth,'branch overflow');
+const choices=[...document.querySelectorAll('.defenses button')];
+assert(choices.length>1 && new Set(choices.map(c=>c.textContent)).size===choices.length,'ambiguous defenses');
+for(const choice of choices.reverse()){
+ choice.click();
+ const active=document.querySelectorAll('.puzzle-branch:not([hidden])');
+ assert(active.length===1 && active[0].id===choice.getAttribute('aria-controls'),'wrong defense');
+ const board=active[0].querySelector('.board').getBoundingClientRect(), bar=el('.defenses').getBoundingClientRect();
+ assert(board.left>=0 && board.right<=innerWidth && bar.bottom<=board.top && Math.abs(board.left-bar.left)<2,'board bounds');
+ assert(Math.abs(board.width-board.height)<2,'nonsquare board');
+}
+assert(window.cspErrors.length===0,JSON.stringify(cspErrors));`)
 				dir := os.Getenv("GOMOKU_SCREENSHOT_DIR")
 				if dir == "" {
 					dir = t.TempDir()
@@ -102,6 +113,15 @@ func TestBrowserPuzzleBranches(t *testing.T) {
 	if err != nil || !completed[p.ID] {
 		t.Fatal("completion not saved", err)
 	}
-	b.Run(`assert(!document.querySelector('#puzzle-` + firstBoard + ` .cell:not(:disabled)'),'finished first branch unlocked');assert(el('header')===branchHeader,'puzzle moves replaced header');`)
+	b.Run(`assert([...document.querySelectorAll('.puzzle-branch')].every(branch=>branch.querySelectorAll('.winning').length===5),'missing winning line on branch');assert(el('.puzzle-summary.badge.green').textContent==='Megoldva'&&!document.querySelector('.puzzle-turn'),'localized win badge');assert(!document.querySelector('#puzzle-` + firstBoard + ` .cell:not(:disabled)'),'finished first branch unlocked');assert(el('header')===branchHeader,'puzzle moves replaced header');`)
+	for _, width := range []int{320, 390, 768, 1440} {
+		b.Viewport(width, 1000)
+		b.Run(`await frame();
+ const goal = el('.puzzle-settings h2').getBoundingClientRect();
+ const done = el('.puzzle-summary').getBoundingClientRect();
+ assert(Math.abs(done.left-goal.right-8)<1, 'Done badge separated from goal');
+ assert(Math.abs(done.top+done.height/2-goal.top-goal.height/2)<1, 'Done badge vertically misaligned');
+ assert(document.documentElement.scrollWidth<=innerWidth, 'solved puzzle overflow');`)
+	}
 	b.AssertNoErrors()
 }
